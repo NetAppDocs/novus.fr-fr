@@ -1,0 +1,50 @@
+---
+sidebar: sidebar 
+permalink: faq-novus.html 
+keywords: novus, novus system, faq, frequently asked questions 
+summary: Cette FAQ répond aux questions que vous pourriez vous poser concernant votre système de stockage Novus. Elle inclut également des concepts et une terminologie utiles pour une exploration plus approfondie du produit. 
+---
+= FAQ pour les systèmes de stockage Novus
+:hardbreaks:
+:allow-uri-read: 
+:nofooter: 
+:icons: font
+:linkattrs: 
+:imagesdir: ./media/
+
+
+[role="lead"]
+Cette FAQ répond aux questions que vous pourriez vous poser concernant votre système de stockage Novus. Elle inclut également des concepts et une terminologie utiles pour une exploration plus approfondie du produit.
+
+.Quels protocoles NetApp Novus prend-il en charge ?
+Novus prend en charge les protocoles suivants :
+
+* pNFS avec NFS v4.2 (requis pour la structure flexible de fichiers pNFS)
+* NFS sur RDMA
+* NVIDIA GPUDirect
+
+
+.Novus prend-il en charge la disposition de fichiers flexible pNFS ?
+Oui, la disposition flexible des fichiers pNFS est prise en charge. Pour la disposition flexible avec bandes larges, vous avez besoin d’un client NFS sur une distribution Linux prise en charge. À compter d’octobre 2026, seul le client NFS fourni avec Ubuntu 26.04 prend en charge les bandes larges.
+
+.Novus nécessite-t-il un client de système de fichiers personnalisé ?
+Non. Novus fonctionne avec les clients NFS standard.
+
+.Novus prend-il en charge le mode multilocataire ?
+Oui--Novus fournit un multitenant sécurisé à l'aide de :
+
+* Isolation du namespace au niveau de la couche de métadonnées
+* Isolation du réseau par sous-réseau/VLAN
+* Pools de nœuds : Novus Data Director dédié, namespace et KVS
+* Fournisseur d'identité et gestion des clés de chiffrement par locataire
+* Serveurs de données dédiés aux locataires
+
+
+.Quelle est la capacité de stockage maximale d'un cluster Novus ?
+La version initiale de Novus prend en charge jusqu'à 600 paires haute disponibilité AFF A90 (systèmes). La limite de stockage totale d'un cluster dépend de la capacité des disques utilisés.
+
+.Comment les métadonnées sont-elles partitionnées et protégées sur l’ensemble des Novus Data Directors ?
+Les métadonnées sont réparties entre les groupes de nœuds et répliquées en triple exemplaire au sein de chaque groupe de nœuds. Un groupe de nœuds se compose de trois Data Directors, ce qui explique pourquoi la couche de métadonnées est toujours étendue par multiples de trois. Le partitionnement s’effectue par plage de clés : par exemple, un groupe de nœuds contient les clés de A à N et un autre celles de M à Z. Ainsi, à mesure que des groupes de nœuds sont ajoutés, les tables de métadonnées sont partitionnées sur un ensemble plus large.
+
+.Un cluster ONTAP AFF A90 existant peut-il être réutilisé pour Novus ?
+Non. Les contrôleurs ONTAP existants ne peuvent pas être réutilisés ni mis à niveau pour un déploiement Novus. Vous devez acquérir une nouvelle AFF A90 pour NetApp Novus.

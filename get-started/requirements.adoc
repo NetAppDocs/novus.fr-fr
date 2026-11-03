@@ -1,0 +1,67 @@
+---
+sidebar: sidebar 
+permalink: get-started/requirements.html 
+keywords: novus requirements, novus hardware, novus software, novus data director, ontap data server, ndd 
+summary: Vous devez connaître les exigences de Novus, qui se répartissent généralement en trois catégories. 
+---
+= Exigences de Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Vous devez connaître les exigences de Novus, qui se répartissent généralement en trois catégories.
+
+
+TIP: Consultez également les exigences et restrictions relatives aux produits dans NetApp Hardware Universe et Interoperability Matrix Tool pour plus d'informations.
+
+
+
+[[ontap-data-server]]
+== serveur de données ONTAP
+
+L'utilisation des serveurs de données ONTAP avec Novus est soumise à plusieurs exigences et restrictions. Pour la version initiale du produit, il s'agit d'une plateforme AFF basée sur ONTAP, dotée d'améliorations matérielles spécifiques à Novus et d'un profil logiciel et de configuration restreint. La conception prise en charge est volontairement limitée au lancement, et les principales exigences et limitations sont explicitement indiquées.
+
+AFF A90 pour NetApp Novus:: Il s'agit d'un système AFF A90 configuré spécifiquement pour Novus et utilisé comme _serveur de données ONTAP_ dans un déploiement Novus. Chaque AFF A90 pour NetApp Novus est une paire haute disponibilité ONTAP à deux nœuds, sans commutateur, avec double NVRAM et réseau hôte 400 GbE.
+Détails ONTAP:: Les serveurs de données Novus ONTAP exécutent une version personnalisée de ONTAP 9.19.1.
+Licence:: Novus utilise ONTAP One. Aucune licence supplémentaire n'est requise.
+NVRAM et matériel de base:: Le serveur de données ONTAP nécessite deux cartes NVRAM plutôt que la configuration standard à une seule carte. Le système doit utiliser la configuration matérielle AFF pour Novus, y compris une configuration d'usine qui identifie la variante du serveur de données ONTAP à double NVRAM.
+Matériel réseau:: Le serveur de données ONTAP nécessite des cartes réseau CX-7 prenant en charge une connectivité front-end 400G, une connectivité HA dos à dos à 400G et une connectivité de cluster dos à dos à 100G.
+Taille du cluster et haute disponibilité:: Le déploiement pris en charge du serveur de données ONTAP consiste en une seule paire haute disponibilité, mise en œuvre sous la forme d'un cluster sans commutateur à deux nœuds.
+Exigence relative à la SVM:: La prise en charge est limitée à une seule SVM de données par cluster.
+Protocoles:: Le chemin d'accès aux données ONTAP prend uniquement en charge NFSv3. Les autres protocoles (NFSv4, SMB, S3, protocoles SAN) ne sont pas pris en charge sur le chemin d'accès aux données ONTAP dans la version initiale.
+
+
+
+
+[[novus-data-director]]
+== Novus Data Director
+
+Le Novus Data Director (NDD) est une implémentation du serveur de métadonnées (MDS) tel que défini dans l'architecture Parallel NFS (pNFS). Il s'agit d'un progiciel s'exécutant sur un serveur correctement configuré.
+
+
+NOTE: Un minimum de trois Novus Data Directors est requis pour un déploiement pris en charge. Chacun doit se trouver dans un domaine de défaillance distinct afin de garantir une haute disponibilité et une tolérance aux pannes. Contactez votre équipe de compte NetApp pour déterminer le nombre approprié de systèmes AFF A90 pour Novus et de serveurs NDD pour votre environnement et workload.
+
+Résumé de la plateforme hôte:: Un serveur fourni par le client ou un partenaire qui répond aux exigences de configuration matérielle et de micrologiciel de NetApp Novus. Les hôtes doivent exécuter RHEL 9 avec des disques NVMe en RAID1 (2 disques) ou RAID10 (4 à 12 disques).
+Linux et NFS:: Red Hat Linux 9.8 avec NFSv4 (v4.2); pNFS doit être activé et correctement configuré.
+Déploiement minimal du cluster:: Three Novus Data Directors dans trois domaines de défaillance distincts prennent en charge au moins une paire haute disponibilité ONTAP. Chaque locataire dispose de son propre cluster de base de données avec trois copies des données (une sur chaque hôte).
+Réseautique:: Chaque locataire est isolé sur son propre VLAN et VRF.
+
+
+
+
+[[novus-clients]]
+== Clients Novus
+
+La disposition flexible des fichiers NFS est prise en charge à l'aide des clients NFS standard disponibles avec Ubuntu 24.04 et versions ultérieures, ainsi qu'avec Red Hat Linux 9.8 et versions ultérieures. Pour une disposition flexible avec répartition des données (striping), seul le client NFS sur Ubuntu 26.04 est pris en charge.
+
+
+
+[[related-information]]
+== Informations connexes
+
+* link:../faq-novus.html["FAQ pour les systèmes de stockage Novus"]
+* https://hwu.netapp.com/["NetApp Hardware Universe"^]
+* https://imt.netapp.com/["Outil Interoperability Matrix Tool"^]
+

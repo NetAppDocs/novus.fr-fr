@@ -1,0 +1,32 @@
+---
+sidebar: sidebar 
+permalink: get-started/deployment-example.html 
+keywords: novus, novus deployment, deployment example 
+summary: Un système de stockage Novus peut être déployé selon différentes configurations, en fonction de vos besoins en termes de performances et de capacité. Voici un exemple de déploiement simple. 
+---
+= Exemple de déploiement d'un système de stockage Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Un système de stockage Novus peut être déployé selon différentes configurations, en fonction de vos besoins en termes de performances et de capacité. Voici un exemple simple illustré par deux figures.
+
+
+
+[[storage-cluster-connectivity]]
+== Connectivité du cluster de stockage
+
+La figure suivante illustre la connectivité réseau typique d’un système de stockage nécessaire à un déploiement de Novus.
+
+image:novus-deploy1.png["Déploiement Novus 1"]
+
+
+
+[[high-performance-storage-hps-network-architecture]]
+== Architecture réseau de stockage haute performance (HPS)
+
+Les déploiements avec 1 024 GPU nécessitent un total de trois systèmes de stockage AFF A90 pour NetApp Novus et de trois serveurs Novus Data Director (NDD) afin de répondre aux exigences de performance standard des GPU de dernière génération. La figure suivante illustre cette configuration ainsi que l’architecture réseau HPS associée pour un système de cette taille.
+
+image:novus-deploy2.png["Déploiement Novus 2"]

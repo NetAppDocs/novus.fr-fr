@@ -1,0 +1,42 @@
+---
+sidebar: sidebar 
+permalink: learn-more/additional-resources.html 
+keywords: novus, learn more, additional resources 
+summary: Vous pouvez accéder à des ressources supplémentaires pour vous aider à administrer et à prendre en charge Novus, ainsi que pour en savoir plus sur ONTAP et les produits et services NetApp associés. 
+---
+= Ressources supplémentaires pour les systèmes de stockage Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Vous pouvez accéder à des ressources supplémentaires pour vous aider à administrer et à prendre en charge Novus, ainsi que pour en savoir plus sur ONTAP et les produits et services NetApp associés.
+
+
+
+[[novus-and-related-resources]]
+== Novus et ressources connexes
+
+* https://www.netapp.com/novus/["NetApp Novus"^]
+
+
+
+
+[[ontap-documentation]]
+== Documentation ONTAP
+
+* https://docs.netapp.com/us-en/ontap/["ONTAP unifié"^]
+* https://docs.netapp.com/us-en/ontap-automation/["Automatisation ONTAP"^]
+
+
+
+
+[[netapp-support]]
+== Support NetApp
+
+* https://mysupport.netapp.com/["Site de support NetApp"^]
+* https://hwu.netapp.com/["NetApp Hardware Universe"^]
+* https://imt.netapp.com/["Outil NetApp Interoperability Matrix Tool"^]
+* https://kb.netapp.com/["Base de connaissances NetApp"^]
+

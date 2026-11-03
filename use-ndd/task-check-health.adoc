@@ -1,0 +1,47 @@
+---
+sidebar: sidebar 
+permalink: use-ndd/task-check-health.html 
+keywords: get started, cli, novus data director, ndd, health check, mds-admin 
+summary: 'Vous pouvez commencer à utiliser Novus en effectuant une vérification de l"état NDD pour vous assurer que votre déploiement fonctionne correctement.' 
+---
+= Vérifier l'état de Novus Data Director
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Vous pouvez commencer à utiliser Novus en effectuant une vérification de l'état NDD pour vous assurer que votre déploiement fonctionne correctement.
+
+.À propos de cette tâche
+Cette tâche vous guide dans la vérification de l'état de votre déploiement Novus Data Director (NDD) afin de garantir que tous les composants fonctionnent correctement.
+
+.Avant de commencer
+Vous devriez avoir accès à l’interface de ligne de commandes NDD, y compris aux autorisations nécessaires pour exécuter la `mds-admin` commande. Consultez également link:../use-ndd/learn-use-ndd.html["Apprenez à utiliser NDD"].
+
+.Étapes
+. Vérifiez l’état de santé général :
++
+`mds-admin status`
+
+. Vérifiez que tous les nœuds MDS sont accessibles :
++
+`mds-admin cluster status`
+
+. Répertoriez les serveurs de données ONTAP :
++
+`mds-admin ds list`
+
+. Afficher la capacité des serveurs de données :
++
+`mds-admin ds capacity show`
+
+. Effectuez une vérification de l'état :
++
+`timeout 60 mds-admin doctor`
+
+. Localiser l'emplacement de stockage des données d'un fichier:
++
+`mds-admin file locate <path>`
+
+
