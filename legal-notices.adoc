@@ -51,3 +51,7 @@ link:https://www.netapp.com/company/legal/privacy-policy/["https://www.netapp.co
 == Open source
 
 Les fichiers de notification fournissent des informations sur les droits d'auteur et les licences de tiers utilisés dans les logiciels NetApp.
+
+* https://library.netapp.com/ecm/ecm_get_file/ECMLP3392268["Avis concernant ONTAP 9.19.1P91"^]
+* https://library.netapp.com/ecm/ecm_get_file/ecmlp3392264["Avis concernant NetApp Data Director 26.10"^]
+
