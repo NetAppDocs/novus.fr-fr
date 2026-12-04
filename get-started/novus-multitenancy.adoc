@@ -1,0 +1,92 @@
+---
+sidebar: sidebar 
+permalink: get-started/novus-multitenancy.html 
+keywords: novus tenant, novus multitenancy, multitenancy 
+summary: Un locataire est un client, une organisation ou une équipe interne distincte autorisé à utiliser Novus. Vous pouvez configurer un déploiement Novus pour prendre en charge un seul locataire ou plusieurs locataires. Le mode multitenant est utile pour les fournisseurs de cloud et les grands clients qui doivent héberger efficacement différents groupes dans un même environnement physique. Tous les locataires sont isolés à plusieurs niveaux, ce qui assure une sécurité renforcée et une séparation claire des ressources. 
+---
+= Découvrez le système de stockage multilocataire Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Un locataire est un client, une organisation ou une équipe interne distincte autorisé à utiliser Novus. Vous pouvez configurer un déploiement Novus pour prendre en charge un seul locataire ou plusieurs locataires. Le mode multitenant est utile pour les fournisseurs de cloud et les grands clients qui doivent héberger efficacement différents groupes dans un même environnement physique. Tous les locataires sont isolés à plusieurs niveaux, ce qui assure une sécurité renforcée et une séparation claire des ressources.
+
+
+
+[[tenant-deployment-models]]
+== Modèles de déploiement des locataires
+
+Il existe deux principaux modèles de déploiement de locataires selon les besoins de votre entreprise. Ces modèles peuvent être évalués en déterminant quelles ressources sont dédiées ou partagées, comment les limites entre locataires sont appliquées, comment la capacité est allouée et surveillée, et quelles défaillances peuvent affecter les autres locataires. Une distinction essentielle de l’architecture multilocataire est que les locataires partagent des hôtes physiques sans partager les services de métadonnées ni les bases de données de métadonnées distribuées.
+
+
+NOTE: Chaque locataire est identifié par un identifiant unique. L’ID du locataire est utilisé pour garantir l’isolation et gérer les ressources au sein d’un déploiement Novus.
+
+
+
+[[single-tenant-deployments]]
+=== Déploiements mono-locataires
+
+Avec le modèle mono-locataire, le locataire utilise un seul système de stockage de métadonnées distribué et un seul ensemble de services de métadonnées (MDS). C'est la méthode la plus simple pour déployer Novus. Le MDS gère les opérations sur les métadonnées et le système de stockage contient le catalogue de métadonnées du locataire. Chaque service et l'intégralité du catalogue sont dédiés à un seul locataire, il n'y a donc pas d'infrastructures locataires isolées à déployer, dimensionner ou équilibrer les unes par rapport aux autres. Cette référence décrit comment configurer le MDS et le système de stockage de métadonnées.
+
+La configuration minimale requise comprend trois hôtes, trois nœuds de données et trois services MDS, avec trois domaines de défaillance physiques. Chaque domaine exécute un nœud de données du stockage de métadonnées et un service MDS. Le stockage de métadonnées conserve trois copies de chaque fragment dans un seul groupe de nœuds, et son service de gestion s'exécute sur l'un des trois hôtes aux côtés des autres services. Un domaine de défaillance peut être un serveur bare metal ou une machine virtuelle sur son propre serveur physique ; trois machines virtuelles sur un même serveur physique n'assurent pas cette séparation. Cette configuration tolère la perte d'un hôte et maintient disponibles deux réplicas du stockage de métadonnées et deux services MDS.
+
+
+
+[[multitenant-deployments]]
+=== Déploiements multilocataires
+
+Avec le modèle de déploiement multilocataire Novus, plusieurs locataires partagent un parc d’au moins trois hôtes MDS bare metal dédiés. Chaque locataire se voit attribuer sa propre pile logicielle sur chaque hôte. Cette pile comprend un service de métadonnées, une passerelle vers le magasin de métadonnées et un nœud de données du magasin de métadonnées distribué propre au locataire. Le magasin de métadonnées de chaque locataire s’étend sur les trois hôtes ; aucun processus de passerelle ou de base de données n’est partagé entre les locataires. Il s’agit d’un multitenancy natif au niveau des processus, qui ne place pas chaque locataire dans une machine virtuelle dédiée.
+
+La séparation du réseau commence par un namespace réseau Linux dédié et un VLAN pour chaque pile de locataire. L'infrastructure réseau associe chaque VLAN à son propre domaine de transfert (VNI et VRF). Les locataires peuvent ainsi utiliser des sous-réseaux IP qui se chevauchent et réutiliser les adresses et les ports des nœuds du magasin de métadonnées sans conflit. Chaque locataire dispose d'une adresse IP virtuelle (VIP) stable pour le service BGP. Une réplique annonce cette adresse uniquement lorsque son service de métadonnées, sa passerelle et son chemin d'accès au magasin de métadonnées sont tous prêts. Deux locataires peuvent utiliser la même adresse IP virtuelle uniquement s'ils utilisent des ports NFS différents. Une fois que le MDS renvoie une structure de fichier, les données en bloc circulent directement entre le client et les interfaces du serveur de données ONTAP du locataire. Elles ne passent pas par le MDS.
+
+Le partage d'hôtes exige une planification de la capacité minutieuse et une bonne compréhension du risque de panne partagé. Chaque locataire a besoin de suffisamment de CPU et de mémoire pour son service de métadonnées, sa passerelle et son nœud de données, et le placement doit préserver ces minimums tout en tenant compte de la surcharge de l'hôte. Une panne ou une opération de catalogue dans les processus d'un locataire est généralement limitée à ce locataire. En revanche, une panne d'hôte supprime une réplique MDS et un nœud de données pour chaque locataire sur cet hôte. Les stacks des locataires partagent un noyau d'hôte, de sorte que cette isolation n'est pas aussi forte qu'une frontière de sécurité de machine virtuelle.
+
+
+
+[[benefit-of-using-multitenancy]]
+== Avantage de l'utilisation du mode multilocataire
+
+La solution multilocataire de Novus permet à un fournisseur de servir plusieurs clients sur une infrastructure partagée tout en conservant des services, des réseaux, des référentiels de métadonnées et des ressources de stockage distincts pour chaque client. L'utilisation du mode multilocataire présente plusieurs avantages.
+
+Utilisation efficace de l’infrastructure:: Plusieurs locataires peuvent partager les mêmes hôtes MDS physiques au lieu de nécessiter un parc d'hôtes distinct pour chaque client. Cela peut réduire la capacité sous-utilisée et les coûts tout en améliorant l'efficacité globale de l'infrastructure.
+Métadonnées indépendantes et limites du réseau:: Le stockage des métadonnées de chaque locataire utilise des volumes et des clés chiffrés distincts, plutôt que de partager une base de données ou un domaine de chiffrement des métadonnées avec d'autres locataires. Cela permet de gérer la protection des métadonnées et les opérations de remplacement des clés dans le périmètre du locataire concerné.
+Maintenance et récupération limitées au locataire:: Des référentiels de métadonnées distincts permettent de cibler les opérations de sauvegarde, de restauration et de gestion du catalogue pour un tenant individuel. Les pannes de service et la maintenance propres à un tenant ont ainsi un impact plus limité que les opérations sur une base de données partagée entre plusieurs clients, même si les défaillances de l’hôte physique restent des événements affectant plusieurs tenants.
+L'allocation des ressources est alignée sur les besoins des clients:: Les fournisseurs peuvent dimensionner le traitement des métadonnées et la mémoire du catalogue pour chaque client et appliquer des limites de processeur, de mémoire et de tâches à ses processus MDS et de base de données. Ces contrôles permettent de gérer les charges de travail concurrentes sur des hôtes partagés ; les contrôles du débit des volumes de données et des IOPS sont gérés séparément via ONTAP QoS.
+
+
+
+
+[[enforcing-multitenancy-through-isolation]]
+== Assurer la multilocation grâce à l’isolation
+
+Novus met en œuvre la multitenance grâce à l'isolation des ressources. Chaque locataire fonctionne dans son propre environnement distinct, avec des limites définies, afin de maintenir ses ressources et ses opérations isolées de celles des autres, même si les locataires partagent les mêmes hôtes sous-jacents.
+
+[cols="1,5"]
+|===
+| Couche | Mécanisme d'isolation 
+
+
+| Réseau | Chaque locataire dispose de son propre VLAN, que le commutateur associe à un VNI et un VRF dédiés, ainsi que de sa propre adresse IP virtuelle de service BGP stable. Une réplique n’annonce cette adresse que lorsque son service de métadonnées, sa passerelle et son chemin du magasin de métadonnées distribué sont prêts. Côté serveur de données, chaque locataire possède également son propre ONTAP IPspace, son propre VLAN et ses LIF de données, ce qui permet aux locataires d’utiliser des préfixes qui se chevauchent et des adresses répétées sans conflit. Une fois que le MDS a renvoyé un layout, les clients lisent et écrivent directement sur les LIF de données du même réseau locataire, de sorte que le MDS ne se trouve pas dans le chemin d'accès aux données volumineuses. 
+
+
+| Métadonnées | Chaque locataire dispose de son propre point de terminaison pNFS v4.2 et de son propre magasin de métadonnées distribué ; ils s’exécutent ensemble dans un namespace réseau Linux dédié, et le namespace racine de l’hôte ne contient que les composants de gestion et de stockage. Chaque pile de locataire s’exécute sous sa propre identité de service, et le service de métadonnées atteint sa passerelle via un socket local propre au locataire, que la passerelle vérifie par rapport à cette identité. 
+
+
+| Données | Chaque locataire dispose de sa propre ONTAP SVM dédiée, avec son propre IPspace, son VLAN, ses LIFs, ses règles d'export et son volume, de sorte qu'aucune donnée de locataire n'est stockée dans les objets d'un autre locataire ni servie à partir de ceux-ci. Lors de la configuration, le MDS monte chaque serveur de données sur NFSv3, de sorte que les règles d'export doivent autoriser NFSv3 à partir des adresses de locataire des MDS heads. Chaque namespace utilise un volume neuf et vide, que le MDS teste par un montage et une écriture d'essai. 
+
+
+| Chiffrement | Les données des locataires sont chiffrées à l’aide de disques à chiffrement automatique et d’un chiffrement de volume granulaire par locataire, avec des clés propres à chaque locataire. Les clés des disques et des volumes peuvent être conservées dans un gestionnaire de clés externe via KMIP. Chaque hôte contient également un volume logique LUKS2 (dm-crypt, AES-XTS) par locataire pour les données du magasin de métadonnées distribué de ce locataire. Chaque volume possède sa propre clé aléatoire, déverrouillée par TPM 2.0 ou par un fichier de clés du disque racine, et le MDS ne démarre qu’après le déverrouillage et le montage du volume. 
+
+
+| Identité | Chaque locataire peut utiliser son propre fournisseur d'identité, par exemple un fournisseur basé sur OIDC. Cela permet de maintenir une authentification distincte pour chaque locataire, de sorte que les utilisateurs et les identifiants d'un locataire ne sont ni partagés ni gérés par un autre locataire. 
+|===
+
+
+[[illustration-of-a-novus-multitenant-deployment]]
+== Illustration d'un déploiement multitenant Novus
+
+La figure suivante illustre un déploiement multitenant Novus typique. Trois locataires sont logiquement séparés tout en partageant la même infrastructure physique.
+
+image:novus-multitenancy.png["multitenancy Novus"]
