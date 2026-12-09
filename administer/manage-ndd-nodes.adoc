@@ -1,0 +1,168 @@
+---
+sidebar: sidebar 
+permalink: administer/manage-ndd-nodes.html 
+keywords: novus, novus data director, ndd, node, status, view, remove, drain, force-remove, node leave 
+summary: 'Consultez l"état des nœuds Novus Data Director dans un cluster Novus et supprimez un nœud définitivement, après une panne ou en cas d"urgence.' 
+---
+= Afficher et supprimer les nœuds Novus Data Director
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Vous pouvez consulter l'état des nœuds Novus Data Director (NDD) pour déterminer si votre cluster est en bon état et supprimer les nœuds défectueux ou qui ne sont plus nécessaires.
+
+.Avant de commencer
+Vous avez accès à l'interface de ligne de commande NDD.
+
+
+
+[[view-ndd-node-status]]
+== Afficher l'état du nœud NDD
+
+L'affichage de l'état des nœuds NDD permet de savoir quels nœuds gèrent le trafic de métadonnées et si le cluster est sain. Utilisez-le pour l'analyse des causes profondes et la résolution des problèmes.
+
+.Étapes
+. Vérifiez l'état de tous les nœuds :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- status
+----
+. Vous pouvez également vérifier l'état d'un nœud :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> --host <node-address> -- status
+----
+. Listez les locataires :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- tenant list
+----
+. Listez les serveurs de données que le namespace dessert :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- ds list
+----
+. Consultez les métriques en direct, notamment l’état de préparation et l’état de santé du backend :
++
+[source, cli]
+----
+ndd-admin namespace mds-top --namespace <namespace>
+----
++
+Pour actualiser l'affichage toutes les deux secondes, ajoutez `-- -w 2` à la commande.
+
+
+
+
+
+[[remove-an-ndd-node]]
+== Supprimer un nœud NDD
+
+La suppression d'un nœud NDD le retire du cluster Novus. Choisissez l'option correspondant à l'état du nœud : suppression définitive d'un nœud sain, suppression d'un nœud non réactif ou suppression d'urgence.
+
+
+CAUTION: La suppression d'un nœud est irréversible. Après une suppression définitive, `ndd-admin` ne dispose d'aucune commande permettant de retirer l'hôte des nœuds restants.
+
+.Avant de commencer
+Confirmez que le cluster est sain :
+
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+
+
+[[remove-a-healthy-ndd-node-permanently]]
+=== Supprimer définitivement un nœud NDD sain
+
+Avant de supprimer un nœud sain, vous devez transférer ses responsabilités de service des métadonnées à un autre nœud sain, afin que le namespace continue d’être servi.
+
+
+CAUTION: Il est impossible de transférer les responsabilités de service des métadonnées d'un nœud NDD propriétaire du namespace racine. Vous devez d'abord transférer la propriété de la racine ou planifier une interruption de service.
+
+.Étapes
+. Déplacez les sous-arbres hors du nœud :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- node drain --drain <node_id>
+----
+. Attendez que la migration soit inactive :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- migration progress
+----
+. Vérifiez que le nœud ne possède rien :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- subtree owned <mds_id>
+----
+. Supprimer le nœud :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- node leave <mds_id>
+----
+. Vérifiez que le cluster est sain :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+
+
+
+
+[[remove-an-unhealthy-ndd-node-that-is-known-to-be-nonresponsive]]
+=== Supprimez un nœud NDD défectueux dont on sait qu’il ne répond pas
+
+Lorsqu'un nœud devient défaillant et perd le signal de pulsation de son service de métadonnées, il perd également sa capacité à transférer ses responsabilités de service de métadonnées à un autre nœud. Dans ce cas, vous devez utiliser un autre nœud opérationnel pour retirer du cluster le nœud défaillant qui ne répond plus.
+
+.Étapes
+. Vérifiez qu'un nœud opérationnel répond toujours. Remplacez `<operational-host>` par l'adresse du nœud opérationnel avant d'exécuter la commande :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> --host <operational-host> -- cluster status
+----
+. Supprimez le nœud qui ne répond pas depuis le nœud opérationnel. Remplacez `<mds_id>` par l’ID du nœud qui ne répond pas :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> --host <operational-host> -- node force-remove <mds_id>
+----
+
+
+
+
+[[remove-an-ndd-node-in-an-emergency]]
+=== Supprimer un nœud NDD en cas d'urgence
+
+Il est recommandé, comme bonne pratique, de transférer les responsabilités de gestion des métadonnées d'un nœud vers un autre nœud opérationnel avant de le retirer du cluster. Ne retirez un nœud sans transférer préalablement ses responsabilités de gestion des métadonnées qu'en cas d'urgence.
+
+.Étapes
+. Supprimez le nœud depuis un nœud opérationnel. Remplacez `<operational-host>` et `<mds_id>` par l’adresse du nœud opérationnel et l’ID du nœud à supprimer avant d’exécuter la commande :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namesapce> --host <operational-host> -- node force-remove <mds_id>
+----
+

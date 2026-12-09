@@ -1,0 +1,66 @@
+---
+sidebar: sidebar 
+permalink: install-a90-novus/install-requirements.html 
+keywords: aff a90 for netapp novus, novus, install, setup, cautions 
+summary: 'Examinez l"équipement, les outils et les précautions de levage nécessaires à l"installation d"un AFF A90 pour le système de stockage NetApp Novus.' 
+---
+= Exigences d’installation de l’AFF A90 pour le système de stockage NetApp Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Avant d’installer votre système de stockage Novus AFF A90 pour NetApp, vérifiez l’équipement nécessaire et les précautions à prendre pour soulever en toute sécurité le système et ses tiroirs de stockage.
+
+
+
+[[equipment-needed-for-install]]
+== Matériel nécessaire à l'installation
+
+Pour installer votre système de stockage, vous aurez besoin du matériel et des outils suivants.
+
+Pour connaître les composants matériels pris en charge et les informations réseau dont vous avez besoin, consultez link:a90-novus-cable-overview.html["Configurations prises en charge pour votre AFF A90 pour le système de stockage Novus de NetApp"] et link:install-network-reqs.html["Configuration réseau requise pour votre système de stockage NetApp Novus AFF A90"].
+
+* Accès à un navigateur web pour configurer votre système de stockage
+* Bracelet antistatique (ESD)
+* Lampe de poche
+* Ordinateur portable ou console avec une connexion USB/série
+* Tournevis Phillips n° 2
+
+
+
+
+[[lifting-precautions]]
+== Précautions de levage
+
+Les systèmes de stockage sont lourds. Faites preuve de prudence lors de leur levage et de leur déplacement.
+
+
+
+[[storage-system-weight]]
+=== Poids du système de stockage
+
+Prenez les précautions nécessaires lors du déplacement ou du levage de votre système de stockage.
+
+Le système de stockage peut peser jusqu'à 170.4 lbs (77.3 kg), selon les disques et les modules d'E/S installés. Pour soulever le système de stockage, utilisez quatre personnes ou un élévateur hydraulique.
+
+image::../media/drw_a70-90_weight_icon_ieops-1730.svg[Icône de mise en garde concernant le poids pour AFF A90 pour NetApp Novus]
+
+
+
+[[storage-shelf-weight]]
+=== Poids du tiroir de stockage
+
+Prenez les précautions nécessaires lorsque vous déplacez ou soulevez votre tiroir.
+
+Un tiroir NS224 peut peser jusqu'à 66.78 lb (30,29 kg). Pour soulever le tiroir, faites appel à deux personnes ou utilisez un élévateur hydraulique. Gardez tous les composants dans le tiroir (à l'avant comme à l'arrière) pour éviter de déséquilibrer son poids.
+
+image::../media/drw_ns224_lifting_weight_2_ieops-2960.svg[NS224 NSM100 mise en garde au levage]
+
+.Informations connexes
+* https://library.netapp.com/ecm/ecm_download_file/ECMP12475945["Informations de sécurité et avis réglementaires"^]
+
+
+.Et ensuite ?
+Après avoir examiné les exigences matérielles, vous link:install-prepare.html["Préparez-vous à installer votre AFF A90 pour le système de stockage Novus de NetApp"].

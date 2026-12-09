@@ -1,0 +1,111 @@
+---
+permalink: install-a90-novus/a90-novus-cable-overview.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, cable, overview, cabling, hardware, switches, switchless, controllers 
+summary: Consultez les commutateurs frontaux pris en charge, les types de câbles et les connexions du tiroir disque NS224 pour câbler votre AFF A90 pour le système de stockage Novus de NetApp. 
+---
+= Configurations prises en charge pour votre AFF A90 pour le système de stockage Novus de NetApp
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Découvrez les composants matériels pris en charge et les options de câblage pour le système de stockage AFF A90 pour NetApp Novus, y compris les commutateurs front-end compatibles, les tiroirs disques NS224 et les types de câbles nécessaires à une configuration correcte du système.
+
+
+
+[[supported-aff-a90-for-netapp-novus-cabling-configuration]]
+== Configuration de câblage Novus de NetApp prise en charge pour AFF A90
+
+L’AFF A90 pour le système de stockage Novus de NetApp est le serveur de données ONTAP dans un déploiement Novus. Le déploiement nécessite au minimum deux contrôleurs, qui forment une paire haute disponibilité. Chaque paire haute disponibilité est un cluster sans commutateur à deux nœuds. Les contrôleurs se connectent directement l’un à l’autre pour le trafic HA et de cluster, et ils se connectent via deux commutateurs frontaux pour le trafic de données. Les commutateurs frontaux sont les commutateurs leaf côté stockage du réseau de stockage haute performance (HPS), qui transporte le trafic de données entre les contrôleurs et les serveurs Novus Data Director (NDD).
+
+Les ports e8a (emplacement 8) et e11a (emplacement 11) de chaque contrôleur Novus pour NetApp AFF A90 fonctionnent à 400 GbE et se connectent à des commutateurs front-end distincts. Chaque commutateur front-end se connecte aux deux commutateurs spine du réseau HPS, fournissant des chemins redondants entre les contrôleurs et les serveurs NDD. Les commutateurs spine se connectent aux serveurs NDD via les commutateurs leaf situés de l'autre côté des commutateurs spine. Pour obtenir un exemple d'architecture du réseau HPS, voir link:../get-started/deployment-example.html["Exemple de déploiement d'un système de stockage Novus"]. Pour les étapes de connexion, voir link:install-cable.html["Câblez l'AFF A90 pour le matériel Novus de NetApp afin d'assurer la connectivité réseau"].
+
+
+NOTE: L’AFF A90 pour le système de stockage Novus de NetApp prend uniquement en charge les connexions HA et cluster sans commutateur. N'utilisez pas de commutateur de cluster ou HA. L'absence de commutateur s'applique uniquement aux connexions HA et cluster. Vous devez toujours connecter chaque contrôleur à deux commutateurs front-end sur le réseau HPS pour le trafic de données.
+
+Chaque paire haute disponibilité AFF A90 pour NetApp Novus prend également en charge un ou deux tiroirs de stockage NS224. Vous câblez chaque contrôleur directement aux modules NSM sur les tiroirs, de sorte que les connexions des tiroirs n'utilisent pas de commutateur. En option supplémentaire, vous pouvez câbler les contrôleurs et les tiroirs via une paire de commutateurs de stockage pour connecter davantage de tiroirs. Les commutateurs de stockage sont séparés des commutateurs frontaux.
+
+image:../media/drw_a90_novus_cable_overview_ieops-3154.svg["Exemple de câblage AFF A90 pour le système de stockage Novus de NetApp, largeur=1000px"]
+
+
+
+[[ndd-server-connections]]
+== Connexions au serveur NDD
+
+Les serveurs NDD sont câblés séparément des contrôleurs, et les câbles répertoriés pour les contrôleurs dans cette rubrique ne s’y appliquent pas. Les serveurs NDD ne se connectent pas directement aux contrôleurs. Chacun des trois serveurs NDD minimum se connecte, via ses deux NIC 400GbE, à deux leaf switches différents du réseau HPS, afin que la perte d’un lien ou d’un commutateur n’interrompe pas l’accès. L’infrastructure doit permettre à chaque serveur NDD d’atteindre les LIF de données des contrôleurs. Les clients transfèrent ensuite les données de fichier directement vers les contrôleurs, et non via les serveurs NDD.
+
+Pour les noms d'interface du serveur NDD, les ports de commutation et les références des câbles, reportez-vous à votre plan de câblage approuvé. Pour plus d'informations sur les exigences NDD, consultez la section Novus Data Director dans link:../get-started/requirements.html#novus-data-director["Exigences de Novus"].
+
+
+
+[[ndd-server-hardware-specifications]]
+== spécifications matériel du serveur NDD
+
+Les serveurs NDD sont des serveurs x86 tiers qualifiés. Chaque serveur NDD doit répondre aux spécifications matériel suivantes.
+
+[cols="1,2"]
+|===
+| Composant | Spécification 
+
+
+| Processeur | x86 à socket unique avec 128 cœurs 
+
+
+| Mémoire | 1 To de RAM 
+
+
+| Cartes d’interface réseau (NICs) de la structure de stockage | Deux ports 400GbE pour chaque serveur NDD 
+
+
+| Persistance des métadonnées | Disques NVMe locaux 
+
+
+| Protection NVMe | En miroir (RAID1) 
+
+
+| Matériel de sécurité | Module de plateforme sécurisée (TPM), utilisé pour stocker les clés de chiffrement des métadonnées 
+
+
+| Unité de déploiement | Trois serveurs NDD pour chaque groupe de nœuds 
+|===
+
+
+[[supported-hardware-components]]
+== Composants matériels pris en charge
+
+Consultez les commutateurs front-end et les types de câbles compatibles pour l’AFF A90 pour le système de stockage Novus de NetApp.
+
+[cols="2,2,3,6"]
+|===
+| *Baie de contrôleurs* | *Tiroir disque* | *Commutateurs compatibles* | *Câbles pris en charge* 
+
+
+ a| 
+* AFF A90 pour NetApp Novus
+
+ a| 
+NS224
+ a| 
+* Commutateurs front-end compatibles 100G/400G
+* Commutateurs de stockage pour tiroirs disques connectés par commutateur.
++
+
+NOTE: Pour connaître les commutateurs pris en charge, consultez le https://hwu.netapp.com["NetApp Hardware Universe"^].
+
+
+ a| 
+* Optiques 400GbE QSFP112 DR4 avec fibre MPO-12 APC (connexions HA)
+* Câble cuivre à connexion directe QSFP-à-QSFP 100GbE (connexions en cluster)
+* Câbles 100GbE (connexions du tiroir disque au contrôleur)
+* Câbles 100GbE (connexions du contrôleur et du tiroir disque au commutateur de stockage, pour les tiroirs de stockage connectés au commutateur)
+* Optiques 400GbE QSFP112 DR4 avec fibre MPO-12 APC (connexions du contrôleur au commutateur front-end sur le réseau HPS)
+* Câbles RJ-45 pour les connexions de gestion
+
+
+|===
+Veuillez vérifier les références des câbles correspondant à votre configuration dans le https://hwu.netapp.com["NetApp Hardware Universe"^].
+
+.Et ensuite ?
+Après avoir examiné la configuration système et les composants matériels pris en charge, link:install-network-reqs.html["Consultez les exigences réseau de votre système de stockage AFF A90 pour NetApp Novus"].

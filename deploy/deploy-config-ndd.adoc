@@ -1,0 +1,109 @@
+---
+sidebar: sidebar 
+permalink: deploy/deploy-config-ndd.html 
+keywords: novus, deploy manager, ndd, novus data director, provision, tenants, namespace, site configuration, ebgp, vlan 
+summary: 'Vous utilisez Novus Deploy Manager pour installer le logiciel Novus Data Director (NDD) sur vos serveurs NDD, configurer les locataires et connecter les serveurs à l’AFF A90 pour le stockage Novus. Une fois le déploiement terminé, chaque locataire dispose d"un namespace que les clients de stockage peuvent monter via NFS v4.' 
+---
+= Déployez le logiciel Novus Data Director
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Vous utilisez Novus Deploy Manager pour installer le logiciel Novus Data Director (NDD) sur vos serveurs NDD, configurer les locataires et connecter les serveurs à l’AFF A90 pour le stockage Novus. Une fois le déploiement terminé, chaque locataire dispose d'un namespace que les clients de stockage peuvent monter via NFS v4.
+
+.À propos de cette tâche
+Deploy Manager effectue les tâches suivantes :
+
+* Installe le logiciel NDD sur chaque serveur NDD
+* Prépare le stockage pour le service de métadonnées sur chaque serveur
+* Configure la mise en réseau eBGP et VLAN sur chaque serveur
+* Connecte les serveurs NDD (le niveau de métadonnées) à l'AFF A90 pour les volumes Novus (le niveau de données)
+* Provisionne un namespace pour chaque locataire
+* Le déploiement efface les disques que vous sélectionnez sur chaque serveur NDD. Sélectionnez uniquement les disques inutilisés.
+* Vous pouvez modifier les détails d'un déploiement uniquement tant qu'il n'est pas terminé et qu'il n'est pas en cours d'exécution.
+* En cas d'échec d'un déploiement, corrigez la cause et relancez-le. Les étapes déjà effectuées ne sont pas répétées.
+
+
+.Avant de commencer
+Assurez-vous d'avoir terminé la préparation dans xref:./learn-deploy.adoc[Découvrez comment déployer Novus] pour les informations relatives aux serveurs NDD, au réseau et au site. De plus, vous aurez besoin des éléments suivants :
+
+* Les serveurs NDD doivent exécuter RHEL 9.8 ou une version ultérieure avec NFS v4.
+* Deploy Manager est installé et en cours d'exécution. Voir xref:./deploy-install.adoc[Installez et démarrez Novus Deploy Manager].
+* Au moins un AFF A90 pour le cluster Novus est à l'état prêt. Voir xref:./deploy-config-ods.adoc[Configurer un AFF A90 pour un cluster de serveurs de données Novus ONTAP] pour plus d'informations.
+* Un nombre suffisant de AFF A90 non attribués est disponible pour les nœuds Novus afin d’atteindre l’objectif de débit de chaque locataire. Chaque nœud AFF A90 pour Novus offre jusqu’à 50 Gbit/s, et un nœud attribué à un locataire ne peut pas être utilisé par un autre.
+* Pour chaque locataire, trois serveurs NDD sont nécessaires : un principal et deux réplicas. Notez l’adresse IP de gestion de chaque serveur. Deploy Manager utilise ces trois adresses pour provisionner le locataire.
+* Un nom de locataire et des adresses IP qui ne sont pas déjà utilisés dans Deploy Manager. Tout nom ou adresse IP en double est rejeté.
+* Nom d'utilisateur et mot de passe SSH pour les serveurs NDD.
+* Pour chaque locataire, le débit cible en Go/s.
+* Facultatif : jusqu’à trois adresses IP client par locataire. Deploy Manager conserve ces adresses à titre de référence uniquement.
+
+
+.Étapes
+. Dans un navigateur, accédez à Deploy Manager et connectez-vous :
++
+`\https://<host_name_or_ip>:5011`
+
+. Dans le volet de gauche, sélectionnez *Novus Data Directors*.
+. Sur la droite de la page, sélectionnez *Provision Novus Data Director*.
+. Ajoutez les locataires que vous souhaitez déployer.
+. Saisissez la configuration du site pour les serveurs NDD.
++
+Utilisez les informations que vous avez recueillies dans xref:./learn-deploy.adoc[Découvrez comment déployer Novus], y compris les adresses des serveurs, l'utilisateur SSH, les lecteurs, les interfaces réseau et les paramètres eBGP.
+
+. À côté du premier locataire, sélectionnez *Ajouter des détails*.
+. Veuillez fournir les détails du tenant :
++
+[cols="1,3"]
+|===
+| Article | Ce que vous fournissez 
+
+
+| Nom | Le nom du locataire. 
+
+
+| Adresses de gestion | Les adresses IP de gestion du serveur principal, du réplica 1 et du réplica 2. Le serveur principal est le premier des trois. 
+
+
+| Adresses destinées aux clients | Les adresses IP accessibles aux clients du serveur principal, de la réplique 1 et de la réplique 2. 
+
+
+| Identifiants SSH | Nom d'utilisateur et mot de passe SSH pour les serveurs NDD. 
+
+
+| Objectif de débit | Le débit cible en Go/s. Cette cible détermine le nombre de nœuds AFF A90 for Novus que Deploy Manager réserve pour le locataire. 
+
+
+| AFF A90 pour les réservations de nœuds Novus | AFF A90 pour les nœuds Novus qui desservent le locataire. Les nœuds déjà utilisés par un autre locataire ne sont pas proposés. 
+|===
++
+
+NOTE: Le débit réserve AFF A90 aux nœuds Novus jusqu’à 50 GBps pour chaque nœud. Deploy Manager rejette un locataire lorsqu’il ne reste pas assez de nœuds libres pour atteindre l’objectif.
+
+. Sélectionnez *Enregistrer*.
+. Répétez les étapes 6 à 9 pour chaque locataire supplémentaire.
+. Examinez la configuration du site et les détails de chaque locataire.
++
+Pour modifier une valeur, sélectionnez *Modifier les détails*.
+
+. Sélectionnez *Deploy*.
+. Surveillez la progression dans la fenêtre de déploiement.
++
+La fenêtre affiche chaque étape au fur et à mesure de son exécution.
+
+. Une fois le déploiement terminé, vérifiez le résultat.
++
+Une fois l’opération réussie, la fenêtre de déploiement se ferme automatiquement et chaque locataire apparaît dans le tableau d’inventaire de la page *Novus Data Directors* avec le statut *Ready*.
+
++
+En cas d'échec du déploiement, l'état est « Échec » et la fenêtre de progression affiche l'étape ayant échoué. Corrigez le problème et relancez le déploiement.
+
+. Facultatif : vérifiez qu’un client peut accéder au namespace. Sur un client de stockage, montez le namespace à l’aide de l’adresse IP virtuelle du locataire, puis écrivez-y un fichier :
++
+`mount -t nfs4 -o proto=tcp,minorversion=1 <tenant_vip>:/ /mnt/<tenant>`
+
+
+
+.Et ensuite
+Une fois que les locataires sont à l’état _Prêt_, vérifiez que le cluster est en bon état et que les clients peuvent écrire dans le namespace.

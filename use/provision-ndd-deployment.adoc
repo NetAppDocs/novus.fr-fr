@@ -1,0 +1,63 @@
+---
+sidebar: sidebar 
+permalink: use/provision-ndd-deployment.html 
+keywords: novus, deploy manager, tenant, novus data director, ndd, provision, delete, provision 
+summary: Provisionnez un déploiement Novus Data Director pour un locataire, réservez des nœuds AFF A90 pour le débit requis et supprimez le déploiement lorsque vous n’en avez plus besoin. 
+---
+= Configurer un déploiement Novus Data Director pour un locataire
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Configurez un déploiement Novus Data Director (NDD) et dédiez AFF A90 pour les nœuds Novus NetApp à un locataire afin que celui-ci bénéficie du débit dont il a besoin.
+
+Le provisionnement d’un déploiement NDD réserve AFF A90 pour les nœuds NetApp Novus du locataire. Le débit que vous indiquez détermine le nombre de nœuds requis, jusqu’à 50 Gbit/s par nœud.
+
+.Avant de commencer
+* Vous êtes connecté à Novus Deploy Manager.
+* Au moins un déploiement AFF A90 pour NetApp Novus s'est terminé avec succès. Voir link:../administer/manage-a90-systems.html["Gérer AFF A90 pour les systèmes NetApp Novus"].
+* Vous devez disposer d'un nombre suffisant de nœuds NDD libres pour le débit requis. Un nœud attribué à un autre locataire ne peut pas être utilisé.
+* Les trois hôtes NDD, un principal et deux répliques, doivent être accessibles par SSH depuis le serveur de console.
+* Le paquet NDD doit être disponible pour être installé sur les hôtes.
+
+
+.Étapes
+. Ouvrez *Novus Data Director*.
+. Sélectionnez *Provision Novus Data Director*.
+. Saisissez le nom du locataire et les informations requises, puis sélectionnez *Save*.
++
+** Le provisionnement utilise les trois adresses IP de gestion. Vous pouvez, si vous le souhaitez, saisir jusqu'à trois adresses IP clientes. Les adresses IP clientes sont conservées à titre de référence uniquement.
+
+
+. Sélectionnez l’AFF A90 pour les clusters NetApp Novus, puis sélectionnez les nœuds.
++
+Le débit que vous avez indiqué détermine le nombre de nœuds requis. Les nœuds déjà attribués à un autre locataire ne sont pas proposés.
+
+. Validez vos entrées.
++
+Vous ne pouvez pas utiliser un nom de locataire en double, une adresse IP en double, un nombre de nœuds incorrect ou un nœud déjà réservé.
+
+. Vérifiez vos entrées, puis envoyez-les.
+
+
+.Résultat
+Une fois le provisionnement terminé, le déploiement affiche un indicateur d'état vert et une liste d'étapes terminées. Si le provisionnement échoue, l'état est *Failed* et la boîte de dialogue de progression indique l'étape qui a échoué.
+
+
+
+[[delete-an-ndd-deployment]]
+== Supprimer un déploiement NDD
+
+La suppression d'un déploiement NDD libère les nœuds dédiés au locataire. Il n'existe pas d'étape distincte permettant uniquement de détacher les nœuds.
+
+
+NOTE: Une fois le déploiement terminé, il est impossible de modifier le locataire. La suppression efface uniquement l'enregistrement Novus Deploy Manager. NDD reste installé sur les trois hôtes.
+
+.Étapes
+. Ouvrez *Novus Data Director*.
+. Sélectionnez le déploiement que vous souhaitez supprimer.
+. Sélectionnez *Delete*.
+

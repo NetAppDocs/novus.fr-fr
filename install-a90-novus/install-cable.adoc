@@ -1,0 +1,362 @@
+---
+permalink: install-a90-novus/install-cable.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, prepare installation, cable the hardware, switchless, hps network, front-end switches 
+summary: Après avoir installé le matériel de votre système de stockage Novus AFF A90 de NetApp, câblez les contrôleurs entre eux, aux commutateurs front-end, au réseau de gestion et aux tiroirs disques. 
+---
+= Câblez l'AFF A90 pour le matériel Novus de NetApp afin d'assurer la connectivité réseau
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Après avoir installé le matériel de votre système de stockage AFF A90 pour NetApp Novus dans la baie, branchez les câbles HA, cluster, front-end, du réseau de gestion et du tiroir disque pour les contrôleurs. REMARQUE : Le système de stockage AFF A90 pour NetApp Novus prend uniquement en charge les connexions HA et cluster sans commutateur. Vous connectez directement les ports HA et cluster entre les deux contrôleurs, sans utiliser de commutateur de cluster ou HA. Les connexions de données sur le réseau de stockage haute performance (HPS) sont commutées. Vous devez connecter chaque contrôleur à deux commutateurs front-end.
+
+.À propos de cette tâche
+* Ces procédures présentent les connexions requises pour le système de stockage Novus NetApp AFF A90. N'utilisez pas la disposition des ports arrière ni le câblage d'un système AFF A90 standard. Les fonctions des logements du système NetApp Novus AFF A90 sont différentes. Pour obtenir des informations détaillées sur la configuration et la priorité des logements, consultez link:https://hwu.netapp.com["NetApp Hardware Universe"^].
+* Les emplacements d'E/S sur AFF A90 pour les contrôleurs Novus NetApp sont numérotés de 1 à 11. Les fonctions des emplacements sont les mêmes sur chaque contrôleur.
++
+image::../media/drw_novus_a90_restricted_rear_slots_numbered_ieops-3146.svg[Numérotation des emplacements sur AFF A90 pour les contrôleurs NetApp Novus]
+
++
+[cols="10%,23%,10%,24%,10%,23%"]
+|===
+| Numéro de l'emplacement | Emplacement d'E/S | Numéro de l'emplacement | Emplacement d'E/S | Numéro de l'emplacement | Emplacement d'E/S 
+
+
+ a| 
+image::../media/icon_round_1.svg[Callout numéro 1]
+| HA (double port 400GbE)  a| 
+image::../media/icon_round_4.svg[Callout numéro 4]
+
+image::../media/icon_round_5.svg[Callout numéro 5]
+| NVRAM12  a| 
+image::../media/icon_round_9.svg[Callout numéro 9]
+| Stockage sur tiroir (en option) 
+
+
+ a| 
+image::../media/icon_round_2.svg[Callout numéro 2]
+| Cluster (double port 100GbE)  a| 
+image::../media/icon_round_6.svg[Callout numéro 6]
+
+image::../media/icon_round_7.svg[Callout numéro 7]
+| NVRAM12-EX  a| 
+image::../media/icon_round_10.svg[Callout numéro 10]
+| Stockage sur tiroir (en option) 
+
+
+ a| 
+image::../media/icon_round_3.svg[Callout numéro 3]
+| Non utilisé pour Novus AFF A90  a| 
+image::../media/icon_round_8.svg[Callout numéro 8]
+| Stockage sur commutateur front-end  a| 
+image::../media/icon_round_11.svg[Callout numéro 11]
+| Stockage sur commutateur front-end 
+|===
+* Les schémas de câblage comportent des icônes fléchées indiquant l'orientation correcte (vers le haut ou vers le bas) de la languette du connecteur de câble lors de l'insertion d'un connecteur dans un port.
++
+Lorsque vous insérez le connecteur, vous devriez le sentir s'enclencher. Si vous ne le sentez pas s'enclencher, retirez-le, retournez-le et réessayez.
+
++
+image::../media/drw_cable_pull_tab_direction_ieops-1699.svg[Exemple d'orientation de la languette de câble]
+
+* Insérez l'émetteur-récepteur optique dans le port du contrôleur avant de le câbler au port du commutateur ou au contrôleur partenaire.
+
+
+.Avant de commencer
+* Contactez votre administrateur réseau pour obtenir des informations sur la connexion du système de stockage aux commutateurs front-end.
+* Assurez-vous que les serveurs Novus Data Director (NDD) sont connectés par câble à deux commutateurs leaf différents sur le réseau HPS, conformément à votre plan de câblage approuvé. Les serveurs NDD sont câblés séparément des contrôleurs, et les procédures décrites dans cette rubrique concernent uniquement les connexions des contrôleurs.
+* Examinez le link:a90-novus-cable-overview.html["configurations prises en charge"] et le link:install-network-reqs.html["exigences du réseau"].
+* Procurez-vous les câbles adaptés à votre configuration. Consultez link:https://hwu.netapp.com["NetApp Hardware Universe"^] pour connaître les références homologuées.
+
+
+
+
+[[step-1-connect-the-controllers-to-the-management-network]]
+== Étape 1: Connectez les contrôleurs au réseau de gestion
+
+Connectez le port de gestion (clé) de chaque contrôleur à l'un des commutateurs de gestion ou connectez-les directement à votre réseau de gestion.
+
+Utilisez les câbles RJ-45 1000BASE-T pour connecter les ports de gestion (clé) de chaque contrôleur aux commutateurs du réseau de gestion.
+
+image::../media/oie_cable_rj45.png[Câbles RJ-45]
+
+*Câbles RJ-45 1000BASE-T*
+
+image::../media/drw_novus_a90_restricted_mgmt_ieops-3153.svg[Connectez-vous à votre réseau de gestion]
+
+
+NOTE: Ne branchez pas encore les cordons d'alimentation.
+
+.Étape
+. Connectez-vous au réseau de gestion.
+
+
+
+
+[[step-2-cable-the-ha-connections]]
+== Étape 2 : Câblez les connexions HA
+
+Reliez directement les contrôleurs entre eux pour le trafic HA.
+
+.Étapes
+. Connectez le port e1a du contrôleur A au port e1a du contrôleur B.
++
+*Câble 400GbE*
+
++
+image::../media/oie_cable100_gbe_qsfp28.png[câble optique 400GbE]
+
++
+image::../media/drw_novus_a90_restricted_ha_port_a_ieops-3147.svg[Schéma de câblage HA sans commutateur à deux nœuds]
+
+. Connectez le port e1b du contrôleur A au port e1b du contrôleur B.
++
+*Câble 400GbE*
+
++
+image::../media/oie_cable100_gbe_qsfp28.png[câble optique 400GbE]
+
++
+image::../media/drw_novus_a90_restricted_ha_port_b_ieops-3148.svg[Schéma de câblage HA sans commutateur à deux nœuds]
+
+
+
+
+
+[[step-3-cable-the-cluster-connections]]
+== Étape 3 : Câbler les connexions du cluster
+
+Reliez directement les contrôleurs entre eux pour le trafic du cluster.
+
+.Étapes
+. Connectez le port e2a du contrôleur A au port e2a du contrôleur B.
++
+*Câble à connexion directe 100 GbE*
+
++
+image::../media/oie_cable100_gbe_qsfp28.png[Câble cuivre 100GbE à connexion directe]
+
++
+image::../media/drw_novus_a90_restricted_cluster_port_a_ieops-3149.svg[Schéma de câblage d'un cluster sans commutateur à deux nœuds]
+
+. Connectez le port e2b du contrôleur A au port e2b du contrôleur B.
++
+*Câble à connexion directe 100 GbE*
+
++
+image::../media/oie_cable100_gbe_qsfp28.png[Câble cuivre 100GbE à connexion directe]
+
++
+image::../media/drw_novus_a90_restricted_cluster_port_b_ieops-3150.svg[Schéma de câblage d'un cluster sans commutateur à deux nœuds]
+
+
+
+
+
+[[step-4-cable-the-controllers-to-the-front-end-switches]]
+== Étape 4 : Câblez les contrôleurs aux commutateurs front-end
+
+Connectez les ports de données (e8a et e11a) de chaque contrôleur à vos deux commutateurs frontaux sur le réseau HPS. Chaque contrôleur se connecte aux deux commutateurs, de sorte que la perte de l'un d'eux n'interrompt pas l'accès aux données.
+
+Les commutateurs frontaux A et B désignent les deux chemins de données redondants. Ils ne correspondent pas à des numéros de port de commutateur spécifiques. Utilisez le plan de ports de commutateur pour votre site.
+
+.Étapes
+. Connectez le port e8a du contrôleur A et le port e8a du contrôleur B au commutateur front-end A.
++
+*Câble à fibre optique 400GbE*
+
++
+image::../media/oie_cable100_gbe_qsfp28.png[câble optique 400GbE]
+
++
+image::../media/drw_novus_a90_restricted_switch_a_ieops-3151.svg[Schéma de câblage du commutateur frontal A]
+
+. Connectez le port e11a du contrôleur A et le port e11a du contrôleur B au commutateur front-end B.
++
+*Câble à fibre optique 400GbE*
+
++
+image::../media/oie_cable100_gbe_qsfp28.png[câble optique 400GbE]
+
++
+image::../media/drw_novus_a90_restricted_switch_b_ieops-3152.svg[Schéma de câblage du commutateur frontal B]
+
+
+
+
+
+[[step-5-cable-the-storage-shelf-connections]]
+== Étape 5 : Câblez les connexions du tiroir de stockage
+
+Connectez vos tiroirs de stockage NS224 aux contrôleurs de votre système de stockage AFF A90 pour NetApp Novus. Vous pouvez raccorder les tiroirs directement aux contrôleurs, ou raccorder les contrôleurs et les tiroirs via une paire de commutateurs de stockage. Le câblage à connexion directe est l'option standard. Le câblage via commutateur est une option supplémentaire qui vous permet de connecter davantage de tiroirs que ce que les ports de stockage des contrôleurs peuvent prendre en charge directement.
+
+Si vous raccordez les étagères directement aux contrôleurs, suivez l'étape 5a. Si vous raccordez les étagères via des commutateurs de stockage, suivez l'étape 5b.
+
+
+
+[[step-5a-cable-direct-attached-storage-shelves]]
+=== Étape 5a : Câblez les tiroirs de stockage directement connectés
+
+Connectez les contrôleurs de votre système de stockage AFF A90 pour NetApp Novus à une ou deux baies de stockage NS224 via les ports de stockage des emplacements 9 et 10. Les cartes d’E/S de stockage des baies dans les emplacements 9 et 10 sont facultatives. Choisissez l’option de câblage correspondant aux cartes d’E/S de stockage installées dans vos contrôleurs.
+
+Pour connaître le nombre maximal d'étagères prises en charge par votre système de stockage et toutes vos options de câblage, consultez link:https://hwu.netapp.com["NetApp Hardware Universe"^].
+
+.À propos de cette tâche
+* Les cartes d’E/S de stockage du shelf dans les emplacements 9 et 10 sont facultatives. Vos contrôleurs peuvent n’avoir que la carte de l’emplacement 9 ou les deux cartes des emplacements 9 et 10.
+* Chaque contrôleur se connecte aux deux modules NSM de chaque tiroir. Avec un seul tiroir, les deux connexions utilisent la carte d'E/S située dans l'emplacement 9. Avec deux tiroirs, les connexions utilisent les cartes d'E/S situées dans les emplacements 9 et 10.
+* Les tiroirs NS224 utilisent des modules NSM100 ou NSM100B. Les ports des modules de tiroir diffèrent selon le type de module :
++
+** Les modules NSM100 utilisent les ports e0a et e0b.
+** Les modules NSM100B utilisent les ports e1a et e1b.
+
+
+* Chaque étape indique le port du module d'étagère pour les deux types de modules. Utilisez le port correspondant au type de module installé dans vos étagères.
+* Utilisez uniquement les ports de stockage des emplacements 9 et 10 pour les connexions du tiroir, et uniquement sur les cartes installées. Les emplacements 8 et 11 sont réservés aux connexions du commutateur front-end.
+
+
+[role="tabbed-block"]
+====
+.Option 1 : un tiroir de stockage NS224
+--
+Utilisez cette option uniquement si une seule carte d’E/S de stockage de tiroir est installée dans l’emplacement 9 de chaque contrôleur. Connectez chaque contrôleur aux deux modules NSM du tiroir NS224. Cette option utilise quatre câbles et les ports de l’emplacement 9 uniquement.
+
+*Câbles à connexion directe 100GbE*
+
+image::../media/oie_cable100_gbe_qsfp28.png[câble en cuivre QSFP28 100GbE]
+
+.Étapes
+. Câblez les connexions du contrôleur A :
++
+.. Connectez le port e9a du contrôleur A au port e0a (NSM100) ou e1a (NSM100B) du NSM A.
+.. Connectez le port e9b du contrôleur A au port e0b (NSM100) ou e1b (NSM100B) du NSM B.
++
+*Câblage du contrôleur A*
+
++
+image::../media/drw_novus_a90_restricted_storage_a_ieops-3156.svg[Connexions du contrôleur A à un seul tiroir NS224]
+
+
+
+. Câblez les connexions du contrôleur B :
++
+.. Connectez le port e9a du contrôleur B au port e0a (NSM100) ou e1a (NSM100B) du NSM B.
+.. Connectez le port e9b du contrôleur B au port e0b du NSM A (NSM100) ou au port e1b (NSM100B).
++
+*Câblage du contrôleur B*
+
++
+image::../media/drw_novus_a90_restricted_storage_b_ieops-3157.svg[Connexions du contrôleur B à un seul tiroir NS224]
+
+
+
+
+
+--
+.Option 2 : Deux tiroirs de stockage NS224
+--
+Utilisez cette option uniquement si des cartes d'E/S de stockage de tiroir sont installées dans les emplacements 9 et 10 de chaque contrôleur. Connectez chaque contrôleur aux deux modules NSM de chacun des deux tiroirs NS224. Cette option nécessite huit câbles.
+
+*Câbles à connexion directe 100GbE*
+
+image::../media/oie_cable100_gbe_qsfp28.png[câble en cuivre QSFP28 100GbE]
+
+.Étapes
+. Câblez les connexions du contrôleur A :
++
+.. Connectez le port e9a du contrôleur A au shelf 1, port e0a (NSM100) ou e1a (NSM100B) du NSM A.
+.. Connectez le port e10b du contrôleur A au port e0b (NSM100) ou e1b (NSM100B) du NSM B du tiroir 1.
+.. Connectez le port e10a du contrôleur A au tiroir 2, au port e0a (NSM100) ou e1a (NSM100B) du NSM A.
+.. Connectez le port e9b du contrôleur A au tiroir 2, port e0b du NSM B (NSM100) ou port e1b (NSM100B).
++
+*Câblage du contrôleur A*
+
++
+image::../media/drw_novus_a90_restricted_storage_a_two_shelf_ieops-3158.svg[Connexions du contrôleur A à deux tiroirs NS224]
+
+
+
+. Câblez les connexions du contrôleur B :
++
+.. Connectez le port e9a du contrôleur B au port e0a (NSM100) ou e1a (NSM100B) du NSM B du tiroir 1.
+.. Connectez le port e10b du contrôleur B au tiroir 1, port e0b du NSM A (NSM100) ou port e1b du NSM A (NSM100B).
+.. Connectez le port e10a du contrôleur B au tiroir 2, port e0a du NSM B (NSM100) ou port e1a du NSM B (NSM100B).
+.. Connectez le port e9b du contrôleur B au shelf 2, au port e0b (NSM100) ou e1b (NSM100B) du NSM A.
++
+*Câblage du contrôleur B*
+
++
+image::../media/drw_novus_a90_restricted_storage_b_two_shelf_ieops-3159.svg[Connexions du contrôleur B à deux tiroirs NS224]
+
+
+
+
+
+--
+====
+
+
+[[step-5b-cable-switch-attached-storage-shelves-alternate-option]]
+=== Étape 5b : Câblez les tiroirs de stockage connectés au commutateur (autre option)
+
+Raccordez les contrôleurs et les baies de stockage NS224 à une paire de commutateurs de stockage. Chaque contrôleur se connecte aux deux commutateurs de stockage, et les deux modules NSM de chaque baie se connectent aux deux commutateurs de stockage.
+
+.À propos de cette tâche
+* Les commutateurs de stockage sont distincts des commutateurs front-end du réseau HPS. Ils relient les contrôleurs uniquement aux baies de stockage NS224.
+* Les connexions de stockage utilisent les ports 100GbE de la carte d'E/S de stockage du tiroir située dans l'emplacement 9 de chaque contrôleur.
+* Connectez le port e9a de chaque contrôleur au commutateur de stockage A et le port e9b de chaque contrôleur au commutateur de stockage B.
+* Les commutateurs de stockage A et B sont des libellés pour les deux chemins de stockage redondants. Ils ne représentent pas des numéros de port de commutateur spécifiques. Connectez les câbles aux ports des commutateurs de stockage identifiés dans la fiche de câblage approuvée par NetApp pour votre configuration NetApp Novus AFF A90. Assurez-vous que la fiche correspond au modèle de commutateur installé et à la version du fichier de configuration de référence (RCF).
+* Assurez-vous que les ports du contrôleur que vous utilisez pour les commutateurs de stockage sont configurés en mode stockage.
+* Les baies NS224 utilisent des modules NSM100 ou NSM100B. Les modules NSM100 utilisent les ports e0a et e0b, et les modules NSM100B utilisent les ports e1a et e1b. Chaque étape indique le port pour les deux types de modules. Utilisez le port correspondant au type de module installé dans vos baies.
+* Utilisez uniquement des commutateurs de stockage, des logiciels de commutateur et des versions de Storage RCF approuvés pour la configuration matérielle Novus de NetApp de votre AFF A90 et votre version ONTAP. Vérifiez la combinaison prise en charge dans le link:https://hwu.netapp.com["NetApp Hardware Universe"^] avant l'installation.
+* Pour connaître le nombre maximal d'étagères prises en charge par les commutateurs de stockage et les câbles compatibles, consultez le link:https://hwu.netapp.com["NetApp Hardware Universe"^].
+
+
+*Câbles à connexion directe 100GbE*
+
+image::../media/oie_cable100_gbe_qsfp28.png[câble en cuivre QSFP28 100GbE]
+
+.Étapes
+. Connectez les ports de stockage du contrôleur suivants au commutateur de stockage A :
++
+** Contrôleur A: e9a
+** Contrôleur B: e9a
++
+image::../media/drw_novus_a90_restricted_storage_connection_a_ieops-3172.svg[Connexions du contrôleur au commutateur de stockage A]
+
+
+
+. Connectez les ports de stockage du contrôleur suivants au commutateur de stockage B :
++
+** Contrôleur A: e9b
+** Contrôleur B: e9b
++
+image::../media/drw_novus_a90_restricted_storage_connection_b_ieops-3173.svg[Connexions du contrôleur au commutateur de stockage B]
+
+
+
+. Connectez les ports suivants sur chaque tiroir au commutateur de stockage A :
++
+** NSM A: e0a (NSM100) ou e1a (NSM100B)
+** NSM B: e0a (NSM100) ou e1a (NSM100B)
++
+image::../media/drw_novus_a90_storage_a_connections_ieops-3174.svg[Connexions du tiroir au commutateur de stockage A]
+
+
+
+. Connectez les ports suivants de chaque tiroir au commutateur de stockage B :
++
+** NSM A: e0b (NSM100) ou e1b (NSM100B)
+** NSM B: e0b (NSM100) ou e1b (NSM100B)
++
+image::../media/drw_novus_a90_storage_b_connections_ieops-3175.svg[Connexions des tiroirs au commutateur de stockage B]
+
+
+
+. Répétez les étapes 3 et 4 pour chaque tiroir supplémentaire.
+
+
+.Et ensuite ?
+Après avoir câblé le matériel de votre AFF A90 pour le système Novus de NetApp, vous link:install-power-hardware.html["mise sous tension des commutateurs frontaux et de l’AFF A90 pour le système de stockage NetApp Novus"].

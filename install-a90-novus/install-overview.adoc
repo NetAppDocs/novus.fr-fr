@@ -1,0 +1,37 @@
+---
+permalink: install-a90-novus/install-overview.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, install, setup, workflow, deployment, install, deploy, installing, deploying 
+summary: Préparez votre site, installez les commutateurs frontaux, installez et câblez chaque paire haute disponibilité, mettez sous tension les commutateurs frontaux et chaque paire haute disponibilité, puis déployez NetApp Novus sur votre AFF A90 pour le système NetApp Novus. 
+---
+= Flux de travail d'installation et de configuration de l'AFF A90 pour les systèmes de stockage NetApp Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Pour installer votre AFF A90 pour le système NetApp Novus, commencez par préparer le site. Installez ensuite les commutateurs front-end, installez et câblez chaque paire haute disponibilité dans votre configuration Novus, mettez sous tension les commutateurs front-end, puis mettez sous tension chaque paire haute disponibilité. Une fois que toutes les paires haute disponibilité sont sous tension, déployez NetApp Novus.
+
+
+NOTE: Vous installez toujours un système de stockage AFF A90 en tant que paire haute disponibilité de deux contrôleurs. Installez et mettez sous tension les commutateurs front-end une seule fois. Répétez les tâches d'installation, de câblage et de mise sous tension du système de stockage pour chaque paire haute disponibilité de votre configuration Novus.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-1.png["Un"]link:install-requirements.html["Examiner les exigences d'installation"]
+[role="quick-margin-para"]
+Examinez l'équipement et les outils nécessaires à l'installation de votre système de stockage et prenez connaissance des précautions de levage et de sécurité.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-2.png["Deux"]link:install-prepare.html["Préparez-vous à installer l’AFF A90 pour le système de stockage NetApp Novus"]
+[role="quick-margin-para"]
+Avant d'installer votre système, vous devez préparer le site, vérifier les exigences environnementales et électriques, et vous assurer qu'il y a suffisamment d'espace dans les racks pour le système de stockage, les baies de stockage et les commutateurs front-end. Ensuite, déballez l'équipement, comparez son contenu au bon de livraison et enregistrez le matériel pour accéder aux avantages du support.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-3.png["Trois"]link:install-hardware.html["Installez les commutateurs frontaux et le matériel de l’AFF A90 pour le système de stockage NetApp Novus"]
+[role="quick-margin-para"]
+Installez les deux commutateurs front-end une seule fois. Les commutateurs doivent être des commutateurs front-end 100G/400G compatibles qui prennent en charge RoCEv2. Ensuite, pour chaque paire haute disponibilité, installez les kits de rails pour les deux contrôleurs et toutes les étagères de stockage éventuelles, puis installez et fixez votre système de stockage et les étagères dans l'armoire ou le rack. Si vous utilisez des commutateurs de stockage pour les connexions des étagères, installez-les également. Enfin, fixez des dispositifs de gestion des câbles à l'arrière du système de stockage pour un acheminement ordonné des câbles.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-4.png["Quatre"]link:install-cable.html["Câblez les contrôleurs de l’AFF A90 pour le système de stockage Novus de NetApp pour chaque paire haute disponibilité"]
+[role="quick-margin-para"]
+Examinez les link:a90-novus-cable-overview.html["configurations prises en charge"] et link:install-network-reqs.html["exigences du réseau"]. Ensuite, pour chaque paire haute disponibilité, connectez les deux contrôleurs directement l’un à l’autre pour la haute disponibilité et le trafic du cluster, puis connectez les contrôleurs aux deux commutateurs front-end, au réseau de gestion et à tous les tiroirs de stockage NS224. Vous pouvez câbler les tiroirs directement aux contrôleurs ou via deux commutateurs de stockage.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-5.png["Cinq"]link:install-power-hardware.html["Mise sous tension des commutateurs front-end et de l’AFF A90 pour le système de stockage NetApp Novus"]
+[role="quick-margin-para"]
+Mettez sous tension les deux commutateurs front-end une seule fois. Votre administrateur réseau termine la configuration des commutateurs. Ensuite, pour chaque paire haute disponibilité, mettez sous tension tous les tiroirs de stockage nécessaires et attribuez-leur leurs ID de tiroir. Connectez ensuite l’ordinateur portable ou la console à un contrôleur, puis connectez les deux contrôleurs aux sources d’alimentation. Après avoir mis sous tension la dernière paire haute disponibilité, déployez NetApp Novus.

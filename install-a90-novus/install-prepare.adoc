@@ -1,0 +1,143 @@
+---
+permalink: install-a90-novus/install-prepare.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, prepare installation 
+summary: 'Préparez le site, déballez et vérifiez les boîtes par rapport au bordereau d"expédition, et enregistrez votre AFF A90 pour le système de stockage Novus de NetApp afin d"accéder aux avantages du support.' 
+---
+= Préparez-vous à installer un AFF A90 pour le système de stockage NetApp Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Préparez-vous à installer votre système de stockage Novus de NetApp AFF A90 en préparant le site, en déballant les boîtes, en comparant leur contenu au bordereau d'expédition et en enregistrant le système pour accéder aux avantages du support.
+
+
+
+[[step-1-prepare-the-site]]
+== Étape 1: Préparer le site
+
+Pour installer votre système de stockage, assurez-vous que l'emplacement et l'armoire ou le rack que vous prévoyez d'utiliser répondent aux spécifications de votre configuration.
+
+.Étapes
+. Utilisez  https://hwu.netapp.com["NetApp Hardware Universe"^] pour confirmer que votre site répond aux exigences environnementales et électriques de votre système de stockage.
+. Assurez-vous de disposer d'un espace suffisant dans vos armoires ou racks pour votre système de stockage, vos tiroirs de stockage et les commutateurs frontaux :
++
+** 4U pour le système de stockage (une paire haute disponibilité)
+** 2U pour chaque tiroir de stockage NS224 (un ou deux tiroirs)
+** Espace pour les deux commutateurs front-end
+** Espace pour les deux commutateurs de stockage, si vous connectez les tiroirs de stockage par l'intermédiaire de commutateurs de stockage
++
+
+NOTE: Le système de stockage nécessite une armoire ou un rack standard à quatre montants de 19 pouces.
+
+
+
+. Planifiez les longueurs de câble, l'accès de gestion ainsi que les adresses IP, les VLAN et les routes de votre réseau avant l'arrivée de l'équipement. Pour plus d'informations, consultez link:install-network-reqs.html["Configuration réseau requise pour votre système de stockage NetApp Novus AFF A90"].
+. Assurez-vous que les deux commutateurs front-end 100G/400G compatibles qui prennent en charge votre système de stockage sont disponibles pour l’installation.
++
+Le système de stockage prend en charge tous les commutateurs frontaux 100G/400G compatibles. Consultez  https://docs.netapp.com/us-en/ontap-systems-switches/index.html["Documentation du commutateur"^] et link:https://hwu.netapp.com["NetApp Hardware Universe"^] pour plus d’informations sur la compatibilité.
+
+
+
+
+
+[[step-2-unpack-the-boxes]]
+== Étape 2 : Déballez les cartons
+
+Après avoir vérifié que l'emplacement et l'armoire ou le rayonnage que vous prévoyez d'utiliser pour votre système de stockage répondent aux spécifications requises, déballez tous les cartons et comparez leur contenu aux éléments figurant sur le bon de livraison.
+
+.Étapes
+. Ouvrez soigneusement toutes les boîtes et disposez le contenu de manière organisée.
+. Comparez le contenu que vous avez déballé avec la liste figurant sur le bon de livraison.
++
+
+NOTE: Vous pouvez obtenir votre liste de colisage en scannant le code QR sur le côté du carton d'expédition.
+
++
+Les éléments suivants sont quelques-uns des contenus que vous pourriez voir dans les boîtes.
+
++
+[cols="12,9,4"]
+|===
+
+
+| *Matériel* | *Câbles* |  
+
+
+ a| 
+** panneau
+** Dispositif de gestion des câbles
+** Système de stockage
+** Baies de stockage NS224 (facultatif)
+** Commutateurs de stockage pour tiroirs de stockage connectés par commutateur (en option)
+** Kits de rails avec instructions (en option)
+
+ a| 
+** Câbles Ethernet de gestion (câbles RJ-45)
+** câbles réseau
+** Câbles 100GbE pour les connexions des commutateurs de stockage (en option)
+** cordons d'alimentation
+** Câble de console série USB-C
+
+|  
+|===
+. Vérifiez que le contenu des cartons correspond bien à la liste figurant sur le bon de livraison. En cas d'anomalie, veuillez la noter afin d'y donner suite.
+
+
+
+
+[[step-3-register-your-storage-system]]
+== Étape 3 : Enregistrez votre système de stockage
+
+Après avoir confirmé que votre site répond aux spécifications de votre système de stockage et vérifié que vous disposez de toutes les pièces commandées, enregistrez votre système de stockage.
+
+.Étapes
+. Repérez les numéros de série système (SSN) de chaque contrôleur en cours d’installation.
++
+Vous trouverez les numéros de série aux emplacements suivants :
+
++
+** Sur le bordereau d'expédition
+** Dans votre courriel de confirmation
+** Sur le module de gestion du système de chaque contrôleur
++
+image::../media/drw_ssn_label.svg[Exemple du numéro de série du système indiquant l’emplacement du numéro]
+
+
+
+. Accédez à http://mysupport.netapp.com/["Site de support NetApp"^].
+. Déterminez si vous devez enregistrer votre système de stockage :
++
+[cols="1a,2a"]
+|===
+| Si vous êtes un... | Suivez ces étapes... 
+
+
+ a| 
+Client NetApp existant
+ a| 
+.. Connectez-vous avec votre nom d'utilisateur et votre mot de passe.
+.. Sélectionnez *Systems* > *My Systems*.
+.. Veuillez vérifier que les nouveaux numéros de série sont bien répertoriés.
+.. Si elles ne figurent pas dans la liste, suivez les instructions destinées aux nouveaux clients NetApp.
+
+
+
+
+ a| 
+Nouveau NetApp client
+ a| 
+.. Sélectionnez *S'inscrire maintenant* et créez un compte.
+.. Sélectionnez *Systems* > *Register Systems*.
+.. Saisissez les numéros de série du système de stockage et les informations demandées.
+
+
+Une fois votre inscription approuvée, vous pourrez télécharger les logiciels nécessaires. Le processus d'approbation peut prendre jusqu'à 24 heures.
+
+|===
+
+
+.Et ensuite ?
+Après avoir préparé l’installation de votre AFF A90 pour le matériel Novus de NetApp, vous link:install-hardware.html["Installez les commutateurs front-end et l’AFF A90 pour le matériel Novus de NetApp dans une armoire ou un rack"].

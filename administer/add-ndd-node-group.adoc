@@ -1,0 +1,78 @@
+---
+sidebar: sidebar 
+permalink: administer/add-ndd-node-group.html 
+keywords: novus, novus data director, ndd, node group, add, host prepare, namespace apply 
+summary: Ajoutez un groupe de nœuds Novus Data Director à un cluster Novus existant pour étendre sa capacité de métadonnées ou remplacer les nœuds défaillants. 
+---
+= Ajouter un groupe de nœuds Novus Data Director à un cluster Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Ajoutez un groupe de nœuds Novus Data Director (NDD) à un cluster Novus existant pour modifier la taille du cluster ou pour remplacer des nœuds défaillants.
+
+.Avant de commencer
+L'accès sans mot de passe `sudo` fonctionne depuis un nœud NDD existant vers le nouvel hôte.
+
+.Étapes
+. Vérifiez que le cluster est sain :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+. Ajoutez le nouvel hôte à la configuration du site :
++
+.. Ajoutez l'hôte à la liste des hôtes.
+.. Ajoutez l'hôte aux rattachements au domaine réseau du namespace.
+.. Ajoutez l'hôte aux hôtes de données du magasin de métadonnées, en multiples du nombre de répliques.
+.. Ajoutez l'hôte aux hôtes MDS du service de protocole.
++
+Conservez les entrées existantes dans l’ordre. Les listes ne permettent que l’ajout d’éléments.
+
+
+
+. Préparez uniquement le nouvel hôte :
++
+[source, cli]
+----
+ndd-admin host prepare --config site.py --host <new-host-address> --packages-dir /root/rpms --yes
+----
+. Aperçu du changement:
++
+[source, cli]
+----
+ndd-admin namespace apply --config site.py --namespace <namespace> --check
+----
+. Appliquez la modification :
++
+[source, cli]
+----
+ndd-admin namespace apply --config site.py --namespace <namespace> --yes
+----
++
+La commande apply ajoute le nouvel hôte au namespace. Elle ne redéploie pas les nœuds déjà présents dans le namespace. Une fois l’opération terminée, elle affiche un message similaire au suivant, où  `N` représente le numéro de génération :
+
++
+[listing]
+----
+Applied namespace <namespace> (generation N)
+----
+. Vérifiez que le nouveau nœud est actif :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- status
+----
+
+
+.Résultat
+Chaque nœud, y compris le nouveau, se trouve dans le nouvel état du cycle de vie dans la sortie d’état, et les vérifications réussissent.

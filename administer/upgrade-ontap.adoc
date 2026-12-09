@@ -1,0 +1,359 @@
+---
+sidebar: sidebar 
+permalink: administer/upgrade-ontap.html 
+keywords: novus, upgrade, update, ndu, ontap, software, automatic, automated, nondisruptively, non-disuptive, cluster 
+summary: 'Téléchargez l"image ONTAP, préparez éventuellement le firmware, redémarrez le SP ou le BMC et exécutez une mise à niveau automatisée sans interruption (ANDU) sur AFF A90 pour les systèmes Novus.' 
+---
+= Mettre à niveau le logiciel ONTAP sur les systèmes Novus
+:hardbreaks:
+:toclevels: 1
+:allow-uri-read: 
+:toclevels: 1
+:nofooter: 
+:icons: font
+:linkattrs: 
+:imagesdir: ../media/
+
+
+[role="lead"]
+Lorsque vous mettez à niveau ONTAP sur un système AFF A90 for Novus, ONTAP installe automatiquement la nouvelle image sur chaque nœud, vérifie que le cluster peut être mis à niveau, puis effectue la mise à niveau.
+
+
+NOTE: Si vous mettez à niveau ONTAP via la NetApp Console, suivez les link:https://docs.netapp.com/us-en/console-software-updates/get-started/software-updates.html["procédure de mise à niveau dans la documentation NetApp Console"^].
+
+.Avant de commencer
+Les systèmes AFF A90 pour Novus nécessitent des images logicielles ONTAP spécifiques, disponibles sur le site de support NetApp en tant que composant du logiciel Novus NetApp. Avant de mettre à niveau l'image logicielle ONTAP sur les systèmes AFF A90 pour Novus, consultez les mises en garde et les problèmes connus indiqués sur la page de téléchargement du logiciel Novus NetApp.
+
+
+
+[[step-1-download-the-ontap-software-image]]
+== Étape 1 : Télécharger l'image logicielle ONTAP
+
+Avant de mettre à niveau ONTAP sur votre système AFF A90 for Novus, téléchargez l'image logicielle ONTAP sur un serveur HTTPS, HTTP ou FTP de votre réseau, ou dans un dossier local. Si vous téléchargez l'image sur un serveur HTTPS, le certificat CA du serveur doit être installé sur le système local.
+
+.À propos de cette tâche
+Si vous mettez à niveau un système AFF A90 for Novus avec chiffrement des données au repos, vous devez télécharger l’image logicielle ONTAP pour les pays non soumis à des restrictions. Si vous utilisez l’image logicielle ONTAP pour les pays soumis à des restrictions, le système se bloque et vous perdez l’accès à vos volumes.
+
+.Étapes
+. Vous trouverez la dernière version du logiciel NetApp Novus dans la link:https://mysupport.netapp.com/site/products/all/details/novus/downloads-tab["Téléchargements de logiciels"^] zone du site de support NetApp.
+. Copiez l'image logicielle ONTAP à l'emplacement approprié.
+
+
+
+
+[[step-2-optionally-pre-stage-firmware-for-a-single-reboot-upgrade]]
+== Étape 2 : Facultatif : précharger le firmware pour une mise à niveau en un seul redémarrage
+
+Le téléchargement séparé du firmware n'est pas obligatoire, mais vous pouvez le faire pour préparer votre système à une mise à niveau nécessitant un seul redémarrage.
+
+Le package de mise à niveau ONTAP inclut le firmware de votre cluster et le copie sur le périphérique de démarrage de chaque nœud. ONTAP compare les versions du BIOS et du firmware LOADER sur chaque périphérique de démarrage avec celles de l'image ONTAP cible. Si le périphérique de démarrage possède un firmware plus récent, ONTAP ignore le firmware fourni et la mise à niveau s'achève en un seul redémarrage. Si le firmware fourni est plus récent, un redémarrage supplémentaire est nécessaire.
+
+.Avant de commencer
+Vous devez télécharger l'image de service BIOS ou LOADER la plus récente depuis le link:https://mysupport.netapp.com/site/downloads/firmware/system-firmware-diagnostics["Site de support NetApp"^].
+
+.Étapes
+. Définissez le niveau de privilège sur avancé :
++
+[source, cli]
+----
+set -privilege advanced
+----
+. Téléchargez la nouvelle image de service sur le périphérique de démarrage de chaque nœud :
++
+[source, cli]
+----
+system node firmware download -node <node_name> -package
+----
++
+Répétez cette étape pour chaque nœud du cluster qui doit recevoir le nouveau firmware.
+
+. Retour aux privilèges d'administrateur :
++
+[source, cli]
+----
+set -privilege admin
+----
+. Vérifiez la version du firmware actuellement présente sur le périphérique de démarrage de chaque nœud :
++
+[source, cli]
+----
+system node firmware bootmedia show
+----
++
+La version du firmware préconfigurée doit être supérieure à celle intégrée dans votre image ONTAP cible.
+
+
+
+
+
+[[step-3-reboot-the-sp-or-bmc]]
+== Étape 3 : Redémarrez le SP ou le BMC
+
+Pour que la mise à jour se déroule sans problème, vous devez redémarrer le SP ou le BMC avant le début de la mise à niveau. Ne redémarrez qu’un seul SP ou BMC à la fois. Attendez que le SP ou le BMC redémarré ait complètement redémarré avant de redémarrer le suivant.
+
+Utilisez la CLI ONTAP, SP ou BMC pour redémarrer.
+
+[role="tabbed-block"]
+====
+.CLI
+--
+Redémarrez le SP ou le BMC :
+
+[source, cli]
+----
+system service-processor reboot-sp -node <node_name>
+----
+--
+.SP
+--
+Redémarrez le SP :
+
+[source, cli]
+----
+sp reboot
+----
+--
+.BMC
+--
+Redémarrez le BMC :
+
+[source, cli]
+----
+bmc reboot
+----
+--
+====
+
+
+[[step-4-upgrade-the-ontap-software]]
+== Étape 4 : Mettez à niveau le logiciel ONTAP
+
+Lors d'une mise à niveau logicielle, ONTAP installe automatiquement l'image ONTAP cible sur chaque nœud, vérifie que le cluster peut être mis à niveau avec succès, puis exécute en arrière-plan une mise à niveau par lots ou progressive en fonction du nombre de nœuds dans le cluster.
+
+link:https://docs.netapp.com/us-en/ontap/upgrade/concept_upgrade_methods.html["Découvrez les processus de mise à niveau par lots et progressive."^]
+
+
+NOTE: Modifier le paramètre de l’ `storage failover modify-auto-giveback`option de commande avant le début d’une ANDU n’a aucun impact sur le processus de mise à niveau. Le processus ANDU ignore toute valeur prédéfinie pour cette option lors de la prise de contrôle/restitution requise pour la mise à jour. Par exemple, définir  `-autogiveback`sur false avant de commencer l’ANDU n’interrompt pas la mise à niveau automatique avant la restitution. Pour en savoir plus sur  `storage failover modify-auto-giveback`, consultez le link:https://docs.netapp.com/us-en/ontap-cli/search.html?q=storage+failover+modify-auto-giveback["Référence des commandes ONTAP"^].
+
+.Étapes
+[role="tabbed-block"]
+====
+.Gestionnaire de système
+--
+. Validez l’image cible ONTAP :
++
+.. Sélectionnez *Cluster > Vue d'ensemble*.
+.. Dans le coin droit du volet *Aperçu*, sélectionnez image:icon_kabob.gif["icône des options de menu"], puis sélectionnez *ONTAP Update*.
+.. Dans l'onglet *Cluster Update*, ajoutez une nouvelle image ou sélectionnez une image disponible.
++
+|===
+
+
+| Si vous voulez... | Ensuite... 
+
+
+ a| 
+Ajouter une nouvelle image logicielle à partir d'un dossier local
+
+Vous auriez déjà dû télécharger l'image sur le client local.
+ a| 
+... Sous *Images logicielles disponibles*, sélectionnez *Ajouter depuis le système local*.
+... Accédez à l'emplacement où vous avez enregistré l'image du logiciel, sélectionnez l'image, puis sélectionnez *Ouvrir*.
+
+
+
+
+ a| 
+Ajouter une nouvelle image logicielle depuis un serveur HTTP ou FTP
+ a| 
+... Sélectionnez *Add from Server*.
+... Dans la boîte de dialogue *Ajouter une nouvelle image logicielle*, saisissez l'URL du serveur HTTP ou FTP vers lequel vous avez téléchargé l'image logicielle ONTAP depuis le site de support NetApp.
++
+Pour le FTP anonyme, vous devez spécifier l'URL au format \ftp://anonymous@ftpserver.
+
+... Sélectionnez *Ajouter*.
+
+
+
+
+ a| 
+Sélectionnez une image disponible
+ a| 
+Choisissez l'une des images proposées.
+
+|===
+.. Sélectionnez *Valider* pour exécuter les vérifications de validation préalables à la mise à niveau.
++
+Si des erreurs ou des avertissements sont détectés lors de la validation, ils s'affichent accompagnés d'une liste d'actions correctives. Vous devez résoudre toutes les erreurs avant de procéder à la mise à niveau. Il est également recommandé, comme bonne pratique, de résoudre les avertissements.
+
+
+
+. Sélectionnez *Suivant*, puis sélectionnez *Mettre à jour*
++
+La validation est effectuée à nouveau. Les erreurs ou avertissements restants s'affichent, ainsi qu'une liste d'actions correctives. Les erreurs doivent être corrigées avant de pouvoir poursuivre la mise à niveau. Si la validation est terminée avec des avertissements, vous pouvez corriger les avertissements ou choisir *Mettre à jour avec les avertissements*.
+
+. Si votre mise à niveau est interrompue en raison d'une erreur, procédez comme suit :
++
+.. Sélectionnez le message d'erreur pour afficher les détails, puis corrigez-le.
+.. Reprendre la mise à niveau :
++
+Sélectionnez *Cluster* > *Aperçu*, puis sélectionnez *Reprendre*
+
+
+
+
+
+.Après avoir terminé
+Une fois la mise à niveau terminée avec succès, le nœud redémarre et vous êtes redirigé vers la page de connexion de System Manager. Si le redémarrage du nœud est long, actualisez votre navigateur.
+
+--
+.CLI
+--
+. Valider l'image logicielle ONTAP cible
++
+.. Supprimez le package logiciel ONTAP précédent :
++
+[source, cli]
+----
+cluster image package delete -version <previous_ONTAP_Version>
+----
+.. Chargez l’image logicielle ONTAP cible dans le référentiel de packages du cluster :
++
+[source, cli]
+----
+cluster image package get -url location
+----
++
+[listing]
+----
+cluster1::> cluster image package get -url http://www.example.com/software/9.20.1/image.tgz
+
+Package download completed.
+Package processing completed.
+----
+.. Vérifiez que le package logiciel est disponible dans le référentiel de packages du cluster :
++
+[source, cli]
+----
+cluster image package show-repository
+----
++
+[listing]
+----
+cluster1::> cluster image package show-repository
+Package Version  Package Build Time
+---------------- ------------------
+9.20.1              MM/DD/YYYY 10:32:15
+----
+.. Exécutez les vérifications automatisées préalables à la mise à niveau :
++
+[source, cli]
+----
+cluster image validate -version <package_version_number>
+----
+.. Surveillez la progression de la validation:
++
+[source, cli]
+----
+cluster image show-update-progress
+----
+.. Effectuez toutes les actions requises identifiées par la validation.
++
+Une liste complète des vérifications préalables à la mise à niveau automatisée s'affiche, ainsi que les erreurs ou avertissements à corriger avant de lancer le processus. Vous devez résoudre toutes les erreurs avant de procéder à la mise à niveau. Il est bonne pratique de résoudre également les avertissements.
+
+
+
+. Générer un devis de mise à niveau logicielle :
++
+[source, cli]
+----
+cluster image update -version <package_version_number> -estimate-only
+----
+. Effectuez la mise à niveau du logiciel :
++
+[source, cli]
+----
+cluster image update -version <package_version_number>
+----
++
+Après chaque prise de contrôle et restitution, la mise à niveau patiente huit minutes afin de permettre aux applications clientes de récupérer de l’interruption des E/S qui survient pendant ces opérations. Si votre environnement nécessite un délai de stabilisation des clients plus ou moins long, vous pouvez utiliser le `-stabilize-minutes` paramètre pour spécifier une durée de stabilisation différente.
+
++
+[listing]
+----
+cluster1::> cluster image update -version 9.20.1
+
+Starting validation for this update. Please wait..
+
+It can take several minutes to complete validation...
+
+WARNING: There are additional manual upgrade validation checks...
+
+Pre-update Check      Status     Error-Action
+--------------------- ---------- --------------------------------------------
+...
+20 entries were displayed
+
+Would you like to proceed with update ? {y|n}: y
+Starting update...
+
+cluster-1::>
+----
+. Afficher la progression de la mise à jour du cluster:
++
+[source, cli]
+----
+cluster image show-update-progress
+----
+. Si votre mise à niveau est interrompue en raison d'une erreur, procédez comme suit :
++
+.. Affichez l’erreur et corrigez-la :
++
+[source, cli]
+----
+cluster image show-update-progress
+----
+.. Reprendre la mise à niveau :
++
+[source, cli]
+----
+cluster image resume-update
+----
+
+
+. Vérifiez que la mise à niveau a été effectuée avec succès sur chaque nœud.
++
+[source, cli]
+----
+cluster image show-update-progress
+----
++
+[listing]
+----
+cluster1::> cluster image show-update-progress
+
+                                             Estimated         Elapsed
+Update Phase         Status                   Duration        Duration
+-------------------- ----------------- --------------- ---------------
+Pre-update checks    completed                00:10:00        00:02:07
+Data ONTAP updates   completed                01:31:00        01:39:00
+Post-update checks   completed                00:10:00        00:02:00
+3 entries were displayed.
+
+Updated nodes: node0, node1.
+----
+. Déclenchez une notification AutoSupport :
++
+[source, cli]
+----
+autosupport invoke -node * -type all -message "Finishing_NDU"
+----
++
+Si votre cluster n'est pas configuré pour envoyer des messages AutoSupport, une copie de la notification est enregistrée localement.
+
+
+
+--
+====
+.Et ensuite ?
+Si vous avez préconfiguré votre firmware, utilisez la commande  `system node firmware bootmedia show` pour vérifier que la version de firmware prévue est active sur chaque nœud.

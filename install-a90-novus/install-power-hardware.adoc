@@ -1,0 +1,129 @@
+---
+permalink: install-a90-novus/install-power-hardware.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, front-end switches, power controllers, power on, deployment 
+summary: 'Mettez sous tension les commutateurs front-end et l"AFF A90 pour les tiroirs de stockage et les contrôleurs NetApp Novus, vérifiez les connexions et préparez les contrôleurs pour le déploiement de NetApp Novus.' 
+---
+= Mise sous tension d'un AFF A90 pour le système de stockage Novus de NetApp
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Après avoir mis en baie le matériel et installé les câbles de votre système de stockage AFF A90 pour NetApp Novus, mettez sous tension les commutateurs front-end, les tiroirs et les contrôleurs, puis préparez les contrôleurs pour le déploiement de NetApp Novus.
+
+Si votre configuration comprend des baies de stockage NS224, mettez les baies sous tension et attribuez-leur leur ID de baie avant de mettre les contrôleurs sous tension. Les disques internes utilisent l'ID de baie fixe 00, attribuez donc un ID différent à chaque baie NS224.
+
+.Avant de commencer
+* Assurez-vous d'avoir terminé le montage en rack, la préparation de l'alimentation électrique, ainsi que le câblage HA, du cluster, du réseau HPS, de la gestion et des tiroirs de stockage.
+* Assurez-vous que les trois serveurs Novus Data Director (NDD) sont installés, câblés et sous tension, et que le système d'exploitation et le réseau sont prêts sur chaque serveur. Les serveurs NDD sont installés séparément de l’AFF A90 pour le système de stockage Novus de NetApp, et cette rubrique ne les couvre pas.
+* Assurez-vous de disposer d'un ordinateur portable, d'un logiciel d'émulation de terminal, du câble de console fourni avec votre système de stockage et d'une adresse IP disponible sur le sous-réseau de gestion.
+
+
+
+
+[[step-1-power-on-the-front-end-switches]]
+== Étape 1: mettez sous tension les commutateurs front-end
+
+Mettez sous tension les deux commutateurs front-end avant de mettre sous tension le système de stockage. Si vous connectez les baies de stockage via des commutateurs de stockage, mettez également sous tension les deux commutateurs de stockage. La configuration des commutateurs est généralement effectuée par votre administrateur réseau. Le déploiement de NetApp Novus ne configure pas vos commutateurs. Configurez les commutateurs, les VLAN, les routes, les ACL et les pairs BGP avant de déployer NetApp Novus.
+
+.Étapes
+. Si les commutateurs front-end ne sont pas encore sous tension, branchez leurs cordons d'alimentation aux sources d'alimentation.
+. Mettez chaque commutateur sous tension.
+
+
+
+
+[[step-2-power-on-the-storage-shelves]]
+== Étape 2 : Mettez sous tension les tiroirs de stockage
+
+Si votre configuration comprend des baies de stockage NS224, mettez les baies sous tension et attribuez à chaque baie un identifiant unique avant de mettre les contrôleurs sous tension, afin de pouvoir identifier chaque baie.
+
+.Étapes
+. Branchez les cordons d'alimentation aux blocs d'alimentation de chaque tiroir, puis connectez-les à des sources d'alimentation sur des circuits différents.
+. Fixez les cordons d'alimentation à l'aide du dispositif de fixation présent sur chaque alimentation.
+. Mettez chaque tiroir sous tension.
+. Attribuez un ID de tiroir unique à chaque tiroir.
++
+N’utilisez pas l’ID de tiroir 00, qui est attribué aux disques internes.
+
+
+
+
+
+[[step-3-power-on-the-controllers]]
+== Étape 3 : Mettez les contrôleurs sous tension
+
+Mettez sous tension les contrôleurs de stockage.
+
+.Étapes
+. Connectez votre ordinateur portable au port de console série afin de pouvoir surveiller la séquence de démarrage lorsque vous mettez les contrôleurs sous tension.
++
+.. Configurez le port de console série de l'ordinateur portable à 115 200 bauds avec N-8-1.
++
+
+NOTE: Consultez l'aide en ligne de votre ordinateur portable pour obtenir des instructions sur la façon de configurer le port de console série.
+
+.. Connectez une extrémité du câble de console fourni avec votre système de stockage à votre ordinateur portable et l’autre extrémité au port de console série du contrôleur A.
++
+Configurez l'accès à la console du contrôleur B si nécessaire afin de vérifier le démarrage sur les deux contrôleurs.
+
+.. Connectez l'ordinateur portable au commutateur du sous-réseau de gestion.
++
+image::../media/drw_a1k_70-90_console_connection_ieops-1702.svg[Connexions de la NetApp Console]
+
+
+
+. Attribuez une adresse TCP/IP sur le sous-réseau de gestion à l'ordinateur portable.
+. Branchez les deux cordons d'alimentation sur les blocs d'alimentation du contrôleur de chaque contrôleur, puis raccordez-les à des sources d'alimentation sur des circuits différents.
++
+Chaque contrôleur possède deux alimentations, un système de stockage dispose donc de quatre alimentations au total.
+
++
+image::../media/drw_a1k_70-90_power_source_icon_ieops-1700.svg[Schéma de connexion électrique Novus pour AFF A90 de NetApp]
+
++
+** Le système commence à démarrer. Le démarrage initial peut prendre jusqu'à huit minutes.
+** Les LED clignotent et les ventilateurs se mettent en marche, ce qui indique que les contrôleurs sont en cours de mise sous tension.
+** Les ventilateurs peuvent être très bruyants au démarrage, ce qui est normal.
+
+
+. Fixez les cordons d'alimentation à l'aide du dispositif de fixation présent sur chaque alimentation.
+. Surveillez la progression du démarrage et les éventuelles erreurs sur la console des deux contrôleurs.
+
+
+
+
+[[step-4-verify-the-connections]]
+== Étape 4 : Vérifier les connexions
+
+Une fois les contrôleurs démarrés, vérifiez les connexions réseau HPS et de gestion.
+
+.Étapes
+. Vérifiez sur les commutateurs front-end que les liaisons réseau HPS de chaque contrôleur négocient à 400GbE sur les deux commutateurs.
+. Vérifiez que les contrôleurs peuvent accéder à votre réseau de gestion.
+
+
+
+
+[[step-5-prepare-for-the-netapp-novus-deployment]]
+== Étape 5 : Préparer le déploiement de NetApp Novus
+
+Après avoir mis votre système de stockage sous tension, préparez les contrôleurs pour le déploiement de NetApp Novus.
+
+.Étapes
+. Accédez au BMC de chaque contrôleur et attribuez l'adresse IP de gestion du nœud.
+. Définissez les identifiants de gestion du nœud.
++
+Le déploiement NetApp Novus requiert les mêmes identifiants sur tous les nœuds.
+
+. Vérifiez que l'hôte de déploiement peut accéder aux interfaces de gestion des deux contrôleurs.
+. Laissez les contrôleurs non clusterisés.
++
+Ne poursuivez pas la procédure de création manuelle du cluster pour un système AFF A90 standard. Le déploiement Novus de NetApp crée un cluster ONTAP à deux nœuds pour chaque paire haute disponibilité, crée les exportations de stockage et les services de métadonnées, et enregistre les exportations dans le namespace Novus.
+
+
+
+.Et ensuite ?
+Une fois que vous avez allumé votre AFF A90 pour le système de stockage NetApp Novus et préparé les contrôleurs, vous déployez NetApp Novus.

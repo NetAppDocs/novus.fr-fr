@@ -1,0 +1,26 @@
+---
+sidebar: sidebar 
+permalink: administer/view-tenant-deployments.html 
+keywords: QoS, read throughput, write throughput, tenant, Deploy Manager 
+summary: Consultez les déploiements des locataires Novus dans Novus Data Director, notamment les locataires, leur statut, leur topologie et les nœuds de serveur de données dédiés à chaque locataire. 
+---
+= Consultez les déploiements des tenants Novus et leurs nœuds de serveur de données
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Visualisez chaque déploiement Novus Data Director (NDD), ses locataires et les nœuds AFF A90 pour NetApp Novus dédiés à chaque locataire, et vérifiez l’état et la topologie du déploiement.
+
+.Étapes
+. Ouvrez *Novus Data Director*.
++
+La page répertorie chaque déploiement, ses tenants et son statut : en file d’attente, en cours de validation, en cours de déploiement, prêt ou en échec.
+
+. Pour consulter les détails d'un déploiement, ouvrez sa fiche.
++
+L'enregistrement indique le nom enregistré, les adresses IP, le débit et l'AFF A90 sélectionné pour les nœuds NetApp Novus. Il affiche également la topologie, l'état de santé de l'hôte NDD et le chemin d'accès vers les nœuds.
+
+

@@ -1,0 +1,80 @@
+---
+permalink: install-a90-novus/install-hardware.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, install hardware, cabinet, rack, front-end switches, 100G, 400G 
+summary: Installez les deux commutateurs frontaux, puis installez les kits de rails, ainsi que l’AFF A90 pour le système de stockage Novus de NetApp, et fixez-le, ainsi que toutes les étagères de stockage NS224, dans une armoire ou un rack. 
+---
+= Installez les commutateurs frontaux et AFF A90 pour le matériel Novus de NetApp dans une armoire ou un rack
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Après avoir préparé l’installation de votre AFF A90 pour le système de stockage Novus de NetApp, installez les deux commutateurs front-end et le matériel du système. Commencez par installer les commutateurs front-end. Installez ensuite les kits de rails, puis installez et fixez votre plateforme et les éventuelles étagères de stockage NS224 dans une armoire ou un rack.
+
+Le système de stockage AFF A90 pour NetApp Novus prend en charge tous les commutateurs front-end 100G/400G compatibles. Les étapes pour les commutateurs front-end sont génériques. Pour obtenir des détails propres au modèle, consultez la documentation de votre fournisseur de commutateurs.
+
+
+CAUTION: Portez systématiquement un bracelet antistatique relié à un point de mise à la terre vérifié lors des opérations d'installation et de maintenance. Le non-respect des précautions appropriées contre les décharges électrostatiques peut causer des dommages permanents aux contrôleurs, aux tiroirs de stockage et aux commutateurs réseau.
+
+
+NOTE: L’AFF A90 pour le système de stockage Novus de NetApp prend uniquement en charge les connexions HA et de cluster sans commutateur. Vous n’installez pas de commutateurs de cluster ou HA. Le trafic de données sur le réseau de stockage haute performance (HPS) nécessite deux commutateurs frontaux, et chaque contrôleur se connecte aux deux. Vous n’installez les deux commutateurs frontaux qu’une seule fois. Répétez l’installation du système de stockage et du tiroir pour chaque paire haute disponibilité.
+
+.Avant de commencer
+* Assurez-vous de disposer de deux commutateurs frontaux 100G/400G compatibles prenant en charge RoCEv2. Consultez la https://hwu.netapp.com["Hardware Universe"^] pour plus d'informations sur la compatibilité.
+* Assurez-vous de disposer des instructions fournies avec les kits de rails pour les commutateurs front-end, le système de stockage et les tiroirs de stockage.
+* Assurez-vous de disposer des composants suivants pour les commutateurs frontaux :
++
+** Le kit de rails fourni par votre fournisseur de commutateurs permet d’installer chaque commutateur dans une armoire NetApp.
+** Pour chaque commutateur, huit vis 10-32 ou 12-24 et des écrous à clip pour monter les supports et les rails coulissants sur les montants avant et arrière de l'armoire.
+** Deux cordons de raccordement d'alimentation pour chaque commutateur. Les cordons de raccordement ne sont pas inclus avec le kit de panneau de traversée. Contactez NetApp pour commander les cordons de raccordement appropriés s'ils ne sont pas fournis avec vos commutateurs.
+** Si vos commutateurs nécessitent un kit de panneau passe-câbles, le kit disponible auprès de NetApp (référence X8784-R6). Le kit contient un panneau d'obturation passe-câbles, quatre vis 10-32 x 0,75 et quatre écrous à clip 10-32.
+
+
+* Soyez attentif aux problèmes de sécurité liés au poids des commutateurs front-end, du système de stockage et des tiroirs de stockage.
+* Notez que le flux d'air traversant le système de stockage entre par l'avant, où le panneau est installé, et s'évacue par l'arrière, où se trouvent les ports.
+* Assurez-vous que l'armoire ou le rack est un modèle standard 19 pouces à quatre montants. L'option de montage à deux montants n'est pas disponible.
+
+
+.Étapes
+. Si les deux commutateurs frontaux ne sont pas encore installés, installez-les dans l'armoire ou le rack. Pour les instructions spécifiques à votre modèle, consultez le guide d'installation du matériel fourni par le fournisseur de vos commutateurs.
++
+.. Déterminez l'emplacement vertical des deux commutateurs dans l'armoire ou le rack. Montez les commutateurs à des emplacements permettant un accès efficace aux contrôleurs et aux tiroirs, par exemple dans les rangées centrales.
+.. Si vos commutateurs nécessitent un kit de panneau passe-câbles, installez le panneau d’obturation passe-câbles :
++
+... Installez deux écrous à clip de chaque côté dans les trous carrés appropriés pour les rails avant de l'armoire.
+... Centrez le panneau verticalement pour éviter toute intrusion dans l’espace adjacent du rack, puis serrez les vis.
+... Faites passer les connecteurs femelles des deux cordons de raccordement depuis l'arrière du panneau à travers l'ensemble de brosses.
+
+
+.. Installez les supports de montage en rack et les glissières pour chaque switch, en utilisant le kit de rails et les instructions de votre fournisseur de switch. Utilisez des vis du même type de filetage et serrez-les d'abord à la main.
+.. Installez chaque commutateur dans l'armoire ou le rack. Cette étape nécessite deux personnes : une personne pour soutenir le commutateur par l'avant et l'autre pour le guider dans les rails coulissants arrière.
++
+
+NOTE: Si le flux d'air de vos commutateurs est configuré pour une aspiration côté ports, installez-les de manière à ce que les ports réseau soient orientés vers l'avant de l'armoire et les ventilateurs d'extraction vers l'arrière. Dans cette configuration, utilisez des câbles suffisamment longs pour relier les ports réseau situés à l'avant de l'armoire aux ports de stockage situés à l'arrière.
+
+.. Serrez complètement les vis arrière, puis serrez complètement les vis avant sur les montants de l’armoire.
+.. Raccordez les câbles de liaison aux entrées d’alimentation de chaque commutateur, puis branchez l’autre extrémité de chaque câble sur la prise PDU disponible la plus proche. Pour assurer la redondance, branchez les deux câbles de chaque commutateur sur des PDU différentes.
+.. Connectez le port de gestion de chaque commutateur à un commutateur de gestion (si commandé) ou directement à votre réseau de gestion. Si vous avez installé un panneau traversant, faites passer chaque câble de gestion à travers le panneau.
+
+
+. Si vous connectez les étagères de stockage via des commutateurs de stockage, installez les deux commutateurs de stockage dans l'armoire ou le rack à proximité des étagères de stockage, en suivant les instructions de votre fournisseur de commutateurs. Connectez les câbles d'alimentation et de gestion de la même manière que pour les commutateurs front-end.
+. Installez les kits de rails pour votre système de stockage et pour chaque étagère de stockage NS224, en utilisant les instructions fournies avec les kits.
+. Installez et fixez votre système de stockage dans l'armoire ou le rack :
++
+.. Positionnez le système de stockage sur les rails au milieu de l'armoire ou du rack, puis soutenez-le par le bas et faites-le glisser en place.
+.. Assurez-vous que les ergots de guidage de l'armoire ou du rack sont bien insérés dans les fentes de guidage du châssis.
+.. Fixez le système de stockage à l'armoire ou au rack à l'aide des vis de montage fournies.
+
+
+. Si votre configuration comprend des tiroirs de stockage NS224, faites glisser chaque tiroir sur les rails installés, puis fixez le tiroir à l'armoire ou au rack à l'aide des vis de montage incluses dans le kit de rails.
+. Fixez le panneau à l'avant du système de stockage.
+. Fixez les dispositifs de gestion des câbles à l'arrière du système de stockage.
++
+image::../media/drw_affa1k_install_cable_mgmt_ieops-1697.svg[Installez le dispositif de gestion des câbles]
+
+
+
+.Et ensuite ?
+Après avoir installé les commutateurs front-end et le matériel de votre système AFF A90 for NetApp Novus, vous link:a90-novus-cable-overview.html["Veuillez consulter la configuration de câblage prise en charge pour votre AFF A90 pour le système de stockage NetApp Novus"].

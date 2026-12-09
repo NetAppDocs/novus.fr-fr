@@ -1,0 +1,203 @@
+---
+sidebar: sidebar 
+permalink: administer/manage-tenant-namespaces.html 
+keywords: novus, tenant, namespace, ndd-admin, list, monitor, health, performance, update, pause, resume, backup, rotate key, delete 
+summary: Mettez en pause, reprenez, sauvegardez et faites pivoter les clés d’un namespace de locataire Novus, et supprimez un namespace de locataire avec ndd-admin. 
+---
+= Gérer les namespaces des locataires Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Mettez à jour et supprimez les namespace des locataires Novus pour gérer les namespace et retirer des locataires.
+
+.À propos de cette tâche
+Un locataire possède un namespace global, de sorte qu’un namespace et une instance de locataire correspondent un à un.
+
+.Avant de commencer
+Vous devez avoir accès à l'interface de ligne de commande de Novus Data Director (NDD).
+
+
+
+[[update-a-tenant-namespace]]
+== Mettre à jour un namespace de locataire
+
+Mettez à jour un namespace de tenant pour le suspendre ou le reprendre, sauvegarder son magasin de métadonnées ou faire pivoter les clés de volume du magasin. Utilisez ces mises à jour pour ajuster la capacité et les performances, corriger les pannes ou redimensionner votre cluster Novus. Les autres tenants ne sont pas affectés.
+
+Avant de modifier un namespace, vérifiez que le cluster est sain, puis créez un point de récupération.
+
+. Vérifiez que le cluster est sain.
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+
+
+
+
+[[pause-and-resume-a-tenant-namespace]]
+=== Mettre en pause et reprendre un namespace
+
+La mise en pause d'un namespace de locataire l'interrompt tout en conservant ses données. Vous reprenez le namespace en appliquant à nouveau sa configuration.
+
+.Étapes
+. Mettez le namespace en pause :
++
+[source, cli]
+----
+ndd-admin namespace offline --config site.py --namespace <namespace> --yes
+----
+. Lorsque vous serez prêt à reprendre le namespace, appliquez sa configuration :
++
+[source, cli]
+----
+ndd-admin namespace apply --config site.py --namespace <namespace> --yes
+----
++
+La commande s'exécute et affiche un message comme le suivant, où `N` représente le numéro de génération :
+
++
+[listing]
+----
+Applied namespace <namespace> (generation N)
+----
+. Vérifiez l'état du namespace:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- status
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- tenant list
+----
+
+
+
+
+[[back-up-the-metadata-store]]
+=== Sauvegardez le magasin de métadonnées
+
+La sauvegarde du magasin de métadonnées protège les métadonnées des namespaces qui l'utilisent.
+
+.Étapes
+. Sauvegardez le magasin de métadonnées.
++
+[source, cli]
+----
+ndd-admin metadata-store backup --config site.py --metadata-store <metadata-store>
+----
+
+
+
+
+[[rotate-the-volume-keys-of-the-metadata-store]]
+=== Effectuez la rotation des clés de volume du magasin de métadonnées
+
+La rotation des clés du volume remplace les clés de chiffrement du volume de stockage des métadonnées.
+
+.Étapes
+. Effectuez une rotation des clés.
++
+[source, cli]
+----
+ndd-admin metadata-store rotate-key --config site.py --metadata-store <metadata-store> --yes
+----
+
+
+
+
+[[delete-a-tenant-namespace]]
+== Supprimer un namespace de locataire
+
+La suppression d'un namespace entraîne la suppression de l'instance du locataire, y compris son démon, son schéma et sa configuration. Les autres locataires ne sont pas affectés. Supprimez un namespace pour mettre hors service un locataire, récupérer de la capacité ou vous remettre d'une panne. Après avoir supprimé le namespace, vous pouvez également supprimer le locataire pour retirer le magasin de métadonnées.
+
+
+CAUTION: La suppression d'un namespace est irréversible.
+
+.Avant de commencer
+Si vous prévoyez de supprimer le locataire, vous devriez avoir les éléments suivants :
+
+* Le fichier de configuration du site et l’accès SSH racine à l’hôte d’administration NDD.
+* Accès administrateur ONTAP aux serveurs de données ONTAP qui prennent en charge le locataire.
+
+
+.Étapes
+. Vérifiez que le cluster est sain.
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+. Répertoriez les serveurs de données que le namespace utilise :
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- ds list
+----
++
+Chaque entrée correspond à un serveur de données ONTAP, représenté par une LIF et un chemin de jonction. Notez les serveurs de données et le magasin de métadonnées, car vous en aurez besoin ultérieurement. Exécutez cette commande avant de détruire le namespace, car la liste ne sera plus disponible par la suite.
+
+. Arrêtez le namespace et conservez ses données :
++
+[source, cli]
+----
+ndd-admin namespace offline --config site.py --namespace <namespace> --yes
+----
+. Détruisez le namespace:
++
+[source, cli]
+----
+ndd-admin namespace destroy --config site.py --namespace <namespace> --yes
+----
++
+S'il s'agit du dernier namespace du magasin de métadonnées, ajoutez l' `--destroy-metadata-store`option à la commande.
+
++
+La commande s'exécute et affiche le message suivant :
+
++
+[listing]
+----
+Destroyed namespace <namespace>
+----
+. Supprimez éventuellement le locataire :
++
+.. Sur chaque serveur de données ONTAP que vous avez noté à la première étape, supprimez les volumes qui hébergeaient le locataire :
++
+[source, cli]
+----
+volume offline -vserver <svm_name> -volume <volume_name>
+----
++
+[source, cli]
+----
+volume delete -vserver <svm_name> -volume <volume_name>
+----
+.. Supprimez la machine virtuelle de stockage qui hébergeait le locataire :
++
+[source, cli]
+----
+vserver delete -vserver <svm_name>
+----
+
+
+
+
+.Et ensuite
+Si vous avez utilisé l' `--destroy-metadata-store`option et que vous souhaitez réutiliser le nom du locataire, utilisez le service Tenancy pour effacer le volume metadata-store du namespace supprimé avant de recréer un namespace portant le même nom que celui que vous avez supprimé.

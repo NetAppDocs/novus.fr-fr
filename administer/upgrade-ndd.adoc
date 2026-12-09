@@ -1,0 +1,97 @@
+---
+sidebar: sidebar 
+permalink: administer/upgrade-ndd.html 
+keywords: novus, upgrade, update, ndd, data director, software 
+summary: Mettez à niveau le logiciel Novus Data Director avec l’interface de ligne de commandes NDD, en utilisant une mise à niveau progressive orchestrée qui vérifie l’état du cluster et met à niveau un NDD à la fois. 
+---
+= Mise à niveau du logiciel Novus Data Director
+:hardbreaks:
+:toclevels: 1
+:allow-uri-read: 
+:toclevels: 1
+:nofooter: 
+:icons: font
+:linkattrs: 
+:imagesdir: ../media/
+
+
+[role="lead"]
+Utilisez l'interface de ligne de commandes de Novus Data Director (NDD) pour mettre à niveau le logiciel NDD. Vous pilotez une mise à niveau progressive orchestrée depuis un seul hôte d'administration. L'orchestrateur planifie la mise à niveau, vérifie l'état du cluster, puis met à niveau un NDD à la fois.
+
+Le magasin de métadonnées conserve trois répliques synchrones dans chaque groupe de nœuds, de sorte qu’il reste en ligne en permanence. Les clients connectés aux autres NDD continuent sans interruption. Les clients connectés au NDD en cours de mise à niveau se mettent brièvement en pause pendant qu’ils se reconnectent et récupèrent leur état de session, puis reprennent. L’emplacement des fichiers ne change pas, de sorte que les clients continuent à lire et à écrire sur les mêmes serveurs de données après la mise à niveau. Si la mise à niveau d’un nœud échoue, l’orchestrateur annule la mise à niveau et ne passe pas au NDD suivant.
+
+.Étapes
+. Téléchargez le logiciel NDD depuis le link:https://mysupport.netapp.com/site/products/all/details/novus/downloads-tab["Site de support NetApp"].
++
+.. Avant de mettre à jour l'image logicielle NDD, veuillez consulter les mises en garde ou les problèmes connus répertoriés sur la page de téléchargement du logiciel NetApp Novus.
+.. Confirmez que vous avez lu les avertissements ou les problèmes connus, puis lisez et acceptez le End User License Agreement.
+.. Téléchargez les packages NDD PMDS NetApp et les packages PMDS Gateway sur chaque hôte NDD.
++
+Le  `.rpm`package est le package d'installation du logiciel. Les fichiers distincts `.sig` et `.pub` (clé publique) servent à vérifier l'authenticité du  `rpm`package d'installation.
+
+
+
+. Examinez le plan de mise à niveau :
++
+[source, cli]
+----
+ndd-admin upgrade plan \
+  --config /root/ndd/site.py \
+  --packages-dir /root/build-<date>/rpmbundle
+----
++
+Le résultat attendu affiche l'ordre des hôtes, le regroupement par namespace et la transition de version :
+
++
+[listing]
+----
+Rolling upgrade plan (apply <version>): 3 host(s), 6 head operation(s) across 2 namespace(s)
+    host 10.237.1.210: namespaces tenant1, tenant2
+    host 10.237.1.220: namespaces tenant1, tenant2
+    host 10.237.1.222: namespaces tenant1, tenant2
+Upgrading 3 host(s) from 0.9.2929-1.main.el9 to 0.9.2964-1.main.el9; 0 already at the target
+----
+. Vérifiez que les hôtes sont prêts pour la mise à niveau :
++
+[source, cli]
+----
+ndd-admin upgrade apply \
+  --config /root/ndd/site.py \
+  --packages-dir /root/build-<date>/rpmbundle \
+  --check
+----
+. Mettre à jour le logiciel NDD:
++
+[source, cli]
+----
+ndd-admin upgrade apply \
+  --config /root/ndd/site.py \
+  --packages-dir /root/build-<date>/rpmbundle \
+  --rollback-packages-dir /var/lib/pmds-releases/<from-version> \
+  --yes
+----
++
+** `packages-dir` fait référence au répertoire contenant les paquets RPM du bundle de la version cible et le fichier w6-matrix.tsv.
+** `rollback-packages-dir` fait référence au répertoire contenant les RPM du build actuellement installé (importés comme éléments de restauration). Si la version actuelle se trouve déjà dans le répertoire local du nœud NDD (/var/lib/pmds-releases/), pointez vers ce répertoire. Sinon, les packages actuellement installés sur les heads servent d'ensemble de restauration.
+** `yes` une confirmation de l'opération est nécessaire.
++
+La commande s'exécute en série. Chaque hôte affiche les contrôles de validation, les transitions de phase et un message de fin d'exécution.
+
+
+
+. Vérifiez l'état de la mise à niveau :
++
+[source, cli]
+----
+ndd-admin upgrade status --config site.py
+----
++
+Voici un exemple du message que vous devriez recevoir une fois la mise à niveau terminée avec succès :
+
++
+[listing]
+----
+pmds-rolling-update 0.10.9-1.el9 installed on 3 host(s): 10.237.1.210, 10.237.1.220, 10.237.1.222
+Rolling apply complete: 6 head operation(s) now run 0.9.2964-1.main.el9
+----
+

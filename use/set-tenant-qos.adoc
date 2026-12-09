@@ -1,0 +1,38 @@
+---
+sidebar: sidebar 
+permalink: use/set-tenant-qos.html 
+keywords: QoS, read throughput, write throughput, tenant, Deploy Manager 
+summary: Définissez le débit de lecture et d’écriture d’un namespace de locataire lorsque vous ajoutez le locataire dans Deploy Manager afin que le locataire bénéficie des performances que vous lui allouez. 
+---
+= Définir la QoS pour un namespace de locataire Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Si vous devez garantir les performances pour un locataire existant, définissez le débit de lecture et d'écriture, qui correspond à la qualité de service (QoS), pour le namespace du locataire.
+
+.À propos de cette tâche
+Un locataire correspond à un namespace. Les paramètres QoS du namespace sont les valeurs *Read throughput* et *Write throughput* dans *Tenant details*.
+
+Novus Deploy Manager définit un plafond QoS partagé sur la SVM du locataire et un plancher QoS sur chaque volume FlexVol.
+
+Un nœud peut atteindre un débit de lecture de 50 Go/s et un débit d'écriture de 15 Go/s. Par exemple, si vous sélectionnez les deux nœuds, le cluster affiche un débit de lecture de 100 Go/s et un débit d'écriture de 30 Go/s.
+
+.Étapes
+. Ouvrez Novus Deploy Manager.
+. Sur la page *Configurer*, sous *Locataires*, sélectionnez *Ajouter des détails*.
++
+Sélectionnez d'abord *Ajouter un locataire* si le namespace est destiné à un nouveau locataire.
+
+. Dans *Tenant details*, sous *Namespace*, sélectionnez *Create new ODS tenant*.
+. Sélectionnez le cluster de serveurs de données ONTAP et les nœuds.
+. Saisissez les valeurs du *débit de lecture (GBps)* et du *débit d'écriture (GBps)*.
+. Saisissez le nom du SVM, les ports de données, le sous-réseau, la passerelle et les adresses LIF.
+. Sélectionnez *Enregistrer*.
+
+
+.Résultat
+Deploy Manager définit un plafond QoS partagé sur la SVM du locataire et un plancher QoS sur chaque volume FlexVol.

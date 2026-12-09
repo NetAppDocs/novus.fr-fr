@@ -1,0 +1,44 @@
+---
+sidebar: sidebar 
+permalink: use/create-tenant-global-namespace.html 
+keywords: global namespace, tenant, Novus Data Director, onboard tenant 
+summary: Créez un namespace global pour un nouveau locataire dans Novus Data Director afin que ce locataire dispose de son propre démon, schéma et VIP et soit prêt à être monté. 
+---
+= Créer un namespace global pour un locataire Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Lors de l’intégration d’un nouveau locataire, créez un namespace global afin que ce locataire soit pris en charge par son propre démon, schéma et VIP, et soit prêt à être monté, sans affecter les autres locataires.
+
+.À propos de cette tâche
+Chaque namespace de locataire est isolé des namespaces des autres locataires. Un locataire possède une seule racine de namespace. Vous ne pouvez pas créer de namespace global sur un nœud déjà attribué à un autre locataire ou déploiement.
+
+.Avant de commencer
+* Vous devez disposer d'un cluster de serveurs de données ONTAP configuré avec des hôtes NDD accessibles via SSH.
+* Vous devez disposer d'un tenant disponible qui n'est pas déjà utilisé par un déploiement Novus Data Director.
+* Vous devez disposer du nom d'utilisateur et du mot de passe SSH pour les hôtes NDD.
+
+
+.Étapes
+. Ouvrez Novus Data Director dans Deploy Manager.
+. Sélectionnez *Provision Novus Data Director*.
+. Sur la page *Configurer*, sélectionnez un locataire disponible ou sélectionnez *Ajouter un locataire* pour en créer un nouveau.
++
+Indiquez l'ID du locataire ou du namespace, le débit et le mappage des nœuds du serveur de données ONTAP. Le nom du locataire doit être unique au sein du cluster.
+
+. Saisissez le nombre de fichiers.
+. Si le mode réseau est BGP, saisissez la VIP Anycast. Si le mode réseau est VLAN, saisissez l’ID VLAN NDD.
+. Ouvrez la *Configuration du site* et définissez le mode réseau, les groupes de nœuds et leurs hôtes NDD, le stockage, ainsi que le nom d'utilisateur et le mot de passe SSH.
+. Sélectionnez *Continuer*.
++
+La page valide vos saisies avant de passer à *Review*.
+
+. Sur la page *Review*, sélectionnez *Provision Novus Data Director*.
+
+
+.Et ensuite
+Fournissez le point de montage au locataire et vérifiez le montage côté client.

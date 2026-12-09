@@ -1,0 +1,94 @@
+---
+sidebar: sidebar 
+permalink: administer/manage-a90-systems.html 
+keywords: novus, deploy manager, aff a90, ontap data server, add, view, remove, inventory 
+summary: 'Utilisez Novus Deploy Manager pour ajouter, afficher et supprimer AFF A90 pour les systèmes Novus de NetApp afin de pouvoir étendre et maintenir la capacité de stockage et les performances d"un cluster Novus.' 
+---
+= Gérer AFF A90 pour les systèmes NetApp Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Consultez, ajoutez ou supprimez AFF A90 pour les systèmes Novus de NetApp dans Novus Deploy Manager afin d’étendre et de maintenir la capacité de stockage et les performances d’un cluster Novus.
+
+.Avant de commencer
+* Vous êtes connecté à Novus Deploy Manager.
+* Le cluster Novus est déjà en fonctionnement.
+
+
+
+
+[[view-aff-a90-for-netapp-novus-systems]]
+== Voir AFF A90 pour les systèmes Novus de NetApp
+
+Consultez les systèmes déployés dans votre cluster Novus et la configuration enregistrée pour chacun d'eux.
+
+.Étapes
+. Sélectionnez *serveurs de données ONTAP*.
++
+La page répertorie chaque cluster, avec son nom de cluster, son adresse IP de gestion du cluster, les adresses IP de gestion des nœuds, ses VM de stockage, les adresses IP des LIF de données, le protocole et l’état.
+
+. Pour afficher la configuration enregistrée d'un système, sélectionnez le nom du cluster.
+
+
+
+
+[[add-an-aff-a90-for-netapp-novus-ha-pair]]
+== Ajoutez un AFF A90 pour la paire haute disponibilité Novus de NetApp
+
+L'ajout d'une paire haute disponibilité augmente la capacité de stockage et les performances de votre cluster Novus. Chaque paire que vous ajoutez apparaît sur sa propre ligne dans la page Storage.
+
+
+NOTE: Novus Deploy Manager ne peut pas ajouter de nœud ni une autre paire haute disponibilité à un AFF A90 pour un cluster Novus NetApp déjà déployé. *Deploy Cluster* crée un système distinct à deux nœuds, et *Use Existing Cluster* configure le stockage sur une paire déjà en fonctionnement. Aucune de ces actions n’intègre une nouvelle paire à ce cluster.
+
+.Étapes
+. Sélectionnez *ONTAP Data Servers*, puis sélectionnez *Deploy Cluster*.
+. Sélectionnez *Saisie manuelle*.
++
+Si vous disposez d'un fichier CSV ou JSON contenant les informations requises, vous pouvez, si vous le souhaitez, sélectionner *Télécharger un fichier CSV ou JSON*.
+
+. Sélectionnez le *Nombre de clusters* que vous souhaitez ajouter.
++
+Chaque cluster peut contenir une seule paire haute disponibilité.
+
+. Sélectionnez *Ajouter des détails*, puis sélectionnez *Détails du cluster*.
+. Assurez-vous que *Use Existing Cluster* n'est pas sélectionné, puis saisissez un nom de cluster.
++
+Chaque nom de cluster doit être unique.
+
+. Saisissez l'adresse IP du cluster, le sous-réseau de gestion, la passerelle de gestion, les domaines DNS et les serveurs de noms.
+. Sélectionnez *Choisir un fichier de licence* pour ajouter des licences.
+. Sélectionnez *Détails du nœud*, puis saisissez l’adresse IP de gestion du nœud et le numéro de série des deux nœuds.
+. Sélectionnez *Identifiants*, puis saisissez votre nom d’utilisateur et votre mot de passe d’administrateur ONTAP.
+. Sélectionnez *Détails de l'agrégat*, puis saisissez l'agrégat pour chaque nœud et le type RAID.
+. Si vous souhaitez configurer un gestionnaire de clés de chiffrement, sélectionnez *Chiffrement*, puis sélectionnez le gestionnaire de clés intégré (OKM) ou un gestionnaire de clés externe (KIMP).
+. Sélectionnez *Tenant*, puis saisissez les informations requises concernant le locataire.
+. Sélectionnez *Ajouter un cluster*.
+. Sélectionnez *Valider le réseau*, puis terminez *Vérifier et déployer*.
+. Pour ajouter une autre paire haute disponibilité, répétez ces étapes.
+
+
+.Résultat
+Une fois le déploiement terminé, la paire haute disponibilité apparaît sur une nouvelle ligne de la page Stockage, avec son adresse IP de gestion du cluster, ses adresses IP de gestion des nœuds et ses adresses IP LIF de données. En cas d'échec du déploiement, l'état est *Échec* et la boîte de dialogue de progression affiche l'étape ayant échoué.
+
+
+
+[[remove-an-aff-a90-for-netapp-novus-system-from-novus-deploy-manager]]
+== Supprimez un AFF A90 pour le système Novus NetApp de Novus Deploy Manager
+
+La suppression d'un système entraîne la suppression de sa ligne dans Novus Deploy Manager. Le système lui-même reste inchangé.
+
+
+NOTE: Delete supprime uniquement la ligne de Novus Deploy Manager. Il ne supprime pas la paire haute disponibilité du cluster Novus.
+
+.Avant de commencer
+Vérifiez qu'aucun Novus Data Director n'utilise ce système. Novus Deploy Manager refuse de supprimer un système encore utilisé par un déploiement Novus Data Director.
+
+.Étapes
+. Ouvrez *ONTAP Data Servers*.
+. Sélectionnez la ligne correspondant au système que vous souhaitez supprimer.
+. Sélectionnez *Delete*.
+

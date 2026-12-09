@@ -1,0 +1,140 @@
+---
+sidebar: sidebar 
+permalink: install-a90-novus/install-network-reqs.html 
+keywords: aff a90 for netapp novus, novus, network requirements, hps network, high-performance storage, front-end switches, roce, vlan, mtu, bgp, data director 
+summary: 'Rassemblez les informations réseau et confirmez que les exigences de votre réseau HPS, de votre serveur NDD, d"accès et de câblage sont respectées avant d"installer un AFF A90 pour le système de stockage NetApp Novus.' 
+---
+= Configuration réseau requise pour votre système de stockage NetApp Novus AFF A90
+:hardbreaks:
+:allow-uri-read: 
+:nofooter: 
+:icons: font
+:linkattrs: 
+:imagesdir: ../media/
+
+
+[role="lead"]
+Enregistrez les informations requises pour chaque réseau que vous connectez à votre système de stockage AFF A90 pour NetApp Novus, et assurez-vous que votre réseau de stockage haute performance (HPS) répond aux exigences du trafic de données RDMA.
+
+Votre administrateur réseau doit terminer la configuration des commutateurs, des VLAN, des routes, des listes de contrôle d'accès (ACL) et des pairs BGP avant de déployer NetApp Novus. Le déploiement de NetApp Novus ne configure pas vos commutateurs.
+
+
+
+[[gather-network-information]]
+== Collecter des informations sur le réseau
+
+Avant d'installer votre AFF A90 pour le système de stockage Novus de NetApp, rassemblez les informations réseau nécessaires.
+
+* Adresses IP de gestion des nœuds (une par contrôleur) et identifiants des contrôleurs
++
+Vous attribuez l'adresse IP de gestion du nœud lorsque vous link:install-power-hardware.html#step-5-prepare-for-the-netapp-novus-deployment["se préparer au déploiement de NetApp Novus"]. Les contrôleurs sont gérés via le port de service Ethernet (icône de clé). Utilisez les mêmes identifiants sur les deux contrôleurs d'une paire haute disponibilité.
+
++
+Consultez le  https://hwu.netapp.com["Hardware Universe"^] pour obtenir les informations les plus récentes.
+
+* CIDR du réseau de gestion et adresse IP de la passerelle
+* Adresse IP de gestion du cluster pour chaque paire haute disponibilité
++
+L'adresse IP de gestion du cluster est une adresse IP unique pour l'interface de gestion du cluster utilisée par l'administrateur du cluster pour accéder à la machine virtuelle de stockage d'administration et gérer le cluster. Vous pouvez obtenir cette adresse IP auprès de l'administrateur chargé de l'attribution des adresses IP au sein de votre organisation.
+
+* Adresses IP de gestion pour chacun des trois serveurs Novus Data Director (NDD) et pour tous les commutateurs concernés.
+* Adresses IP de données
++
+Chaque interface logique de données (LIF) nécessite une adresse IP unique. Par défaut, chaque machine virtuelle de stockage locataire possède une LIF de données sur le port e8a et une autre sur le port e11a.
+
+* ID du VLAN du locataire, CIDR du sous-réseau de données, passerelle et routes statiques
++
+Utilisez un VLAN de données, un sous-réseau et une passerelle pour chaque locataire sur chaque cluster ONTAP. Partagez le VLAN entre les ports de données du cluster. Maintenez le même domaine de diffusion de couche 2 sur les deux contrôleurs de la paire haute disponibilité afin que les LIF puissent basculer.
+
+* noms de domaine DNS
+* Adresses IP des serveurs de noms DNS
+* Adresses IP du serveur NTP
+
+
+
+
+[[network-requirements-for-the-hps-network]]
+== Exigences réseau pour le réseau HPS
+
+Le réseau HPS achemine le trafic de données entre vos clients, les serveurs NDD et les contrôleurs du système de stockage. Les deux commutateurs frontaux sont les commutateurs leaf côté stockage du réseau HPS, et vous connectez chaque contrôleur aux deux. Le système de stockage prend en charge tous les commutateurs frontaux 100G/400G compatibles. Pour les étapes d'installation des commutateurs, consultez link:install-hardware.html["Installez les commutateurs frontaux et AFF A90 pour le matériel Novus de NetApp dans une armoire ou un rack"].
+
+Assurez-vous que le réseau HPS répond aux exigences suivantes :
+
+* Le réseau doit prendre en charge les connexions 400GbE pour les ports de données du contrôleur (e8a et e11a).
+* Le réseau doit prendre en charge RoCEv2 de bout en bout entre vos clients et les interfaces de données du système de stockage.
+* Le contrôle de flux prioritaire (PFC) et la notification explicite de congestion (ECN) doivent être configurés de manière cohérente sur l'ensemble du réseau.
++
+Par défaut, les ports de données du contrôleur e8a et e11a utilisent le contrôle de flux PFC sur la file d'attente PFC 3.
+
+* L'ensemble du chemin réseau doit prendre en charge la MTU de données ONTAP par défaut de 9000 octets, ainsi que toute surcharge d'encapsulation.
+* Le réseau doit fournir une bande passante RDMA non sursouscrite.
+* Les ports e8a et e11a ne doivent pas être configurés en groupe d'interfaces ni en agrégation LACP. Le protocole NFSv3 sur RDMA n'est pas pris en charge sur les ports agrégés.
+* Vos clients doivent pouvoir accéder à la fois à l'adresse du service NDD et aux LIF de données du système de stockage. Les clients lisent et écrivent directement les données de fichiers sur les serveurs de données ONTAP ; l'accès au NDD seul est donc insuffisant.
+
+
+
+
+[[network-requirements-for-the-ndd-servers]]
+== Configuration réseau requise pour les serveurs NDD
+
+Les serveurs NDD sont des serveurs distincts qui exécutent le service de métadonnées. Vous ou votre partenaire les fournissez. Ils ne font pas partie du système de stockage AFF A90 pour NetApp Novus et ne constituent pas l'hôte de déploiement. Les serveurs NDD sont installés et configurés séparément, cette section répertorie donc uniquement les prérequis des serveurs NDD. Assurez-vous que les serveurs NDD répondent aux exigences suivantes :
+
+* Vous devez disposer d'au moins trois serveurs NDD pour chaque déploiement Novus. Trois serveurs NDD prennent en charge au moins une paire haute disponibilité, vous n'avez donc pas besoin de trois serveurs par contrôleur.
+* Les trois serveurs NDD doivent se trouver dans trois domaines de défaillance distincts.
+* Les serveurs NDD doivent être des serveurs x86 qui répondent aux spécifications de NetApp. Les serveurs bare metal sont recommandés pour la production. Les machines virtuelles nécessitent l'approbation de NetApp.
+* Chaque serveur NDD doit disposer de deux cartes d'interface réseau (NIC) 400GbE avec ports OSFP.
+* Chaque serveur NDD doit exécuter RHEL 9.8. Installez le système d'exploitation et configurez le réseau hôte sur chaque serveur NDD avant de déployer NetApp Novus.
+
+
+Avant de commander les serveurs, veuillez confirmer le modèle du serveur, la configuration du processeur, le firmware, les cartes réseau et le dimensionnement avec l’équipe chargée de votre compte NetApp.
+
+Rassemblez les informations suivantes pour les trois serveurs NDD physiques :
+
+* Un préfixe point à point /31 pour chaque session de peering eBGP entre un serveur NDD et le commutateur.
+* Une adresse IP virtuelle anycast (VIP) de service NDD, annoncée comme un préfixe /32.
+* Les adresses IP locales et homologues, les numéros AS locaux et homologues, les informations VLAN et les paramètres BFD pour chaque homologue BGP.
+
+
+
+
+[[access-requirements]]
+== Exigences d'accès
+
+L'hôte de déploiement et le plan de contrôle Novus sont des composants distincts avec des exigences d'accès différentes.
+
+Hôte de déploiement:: L'ordinateur Linux hébergeant les scripts de déploiement, les fichiers de configuration, les paquets et les outils. Vous exécutez le déploiement depuis cet hôte. Il déploie d'abord le système de stockage AFF A90 for NetApp Novus, puis les serveurs NDD. Les scripts de déploiement requièrent Python 3.10 ou une version ultérieure.
+plan de contrôle Novus:: Le logiciel de gestion qui coordonne l'inventaire Novus, le placement des ressources et le provisionnement sur l'AFF A90 pour NetApp Novus storage systems et les serveurs NDD. Le plan de contrôle Novus n'est pas le plan de contrôle du routage de vos commutateurs spine et leaf. Les exigences d'accès au plan de contrôle s'appliquent uniquement si vous utilisez le plan de contrôle Novus.
+
+
+Assurez-vous que l'hôte de déploiement dispose des accès suivants :
+
+* L'accès aux interfaces de gestion de tous les contrôleurs, y compris les adresses de gestion des nœuds et, une fois le cluster créé, l'adresse de gestion du cluster de chaque paire haute disponibilité, est requis. Vous devez également disposer d'identifiants d'administrateur ONTAP valides.
+* Les adresses des LIF de données du système de stockage. Le déploiement utilise ces adresses pour définir les emplacements d'exportation NFS (`<data-LIF-IP>:/<volume>`) dans la configuration de déploiement NDD.
+* Accès réseau aux adresses LIF de données. Un simple accès de gestion ne suffit pas.
+* Accès SSH aux trois serveurs NDD (port TCP 22 par défaut). Le compte doit disposer des privilèges nécessaires pour installer des paquets et configurer le stockage local sans avoir à saisir de mot de passe supplémentaire.
+
+
+Si vous utilisez le plan de contrôle Novus, assurez-vous qu'il dispose des accès suivants :
+
+* Accès à l'interface de gestion du cluster de chaque paire haute disponibilité via HTTPS (port TCP 443).
+* Accès aux interfaces de gestion des serveurs NDD via SSH (port TCP 22 par défaut).
+
+
+Assurez-vous que l’accès suivant est également disponible :
+
+* Chaque serveur NDD peut atteindre chaque LIF de données du système de stockage via le port TCP 2049. Les serveurs NDD testent le montage des exportations NFS, vérifient l'accès en écriture et enregistrent les volumes en tant que datastores.
+* Le logiciel NDD utilise les ports TCP 2049, 50051 et 1186.
+* Les clients et les serveurs NDD peuvent accéder aux services NFS sur RDMA sur les LIFs de données de l’AFF A90 pour le système de stockage Novus de NetApp. Utilisez des politiques d’exportation limitées au locataire pour isoler l’accès du locataire.
+
+
+
+
+[[cabling-requirements]]
+== Exigences de câblage
+
+* Vous disposez du nombre et du type de câbles et de connecteurs appropriés pour votre système de stockage et vos commutateurs frontaux. Consultez le https://hwu.netapp.com["Hardware Universe"^].
+* Vous disposez des câbles 400GbE appropriés pour les connexions entre les contrôleurs et les commutateurs front-end. Les émetteurs-récepteurs et le câble aux deux extrémités de chaque liaison doivent être mutuellement compatibles et pris en charge par le fournisseur de commutateurs.
+
+
+.Et ensuite ?
+Après avoir examiné les exigences du réseau, vous link:install-cable.html["Câblez les contrôleurs de votre AFF A90 pour le système de stockage NetApp Novus"].
